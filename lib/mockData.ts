@@ -256,7 +256,7 @@ const PHOTO_URLS: Record<string, string> = {
   "The Housemaid's Secret": "https://covers.openlibrary.org/b/id/13439869-L.jpg",
   "The Housemaid Is Watching": "https://covers.openlibrary.org/b/id/14633291-L.jpg",
   "Never Lie": "https://covers.openlibrary.org/b/id/13198561-L.jpg",
-  "The Inmate": "https://covers.openlibrary.org/b/id/15286988-L.jpg",
+  "The Inmate": "https://covers.openlibrary.org/b/id/15226270-L.jpg",
   "The Coworker": "https://covers.openlibrary.org/b/id/15125038-L.jpg",
   "The Teacher": "https://covers.openlibrary.org/b/id/14570911-L.jpg",
   "The Boyfriend": "https://covers.openlibrary.org/b/id/14820506-L.jpg",

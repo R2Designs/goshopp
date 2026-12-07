@@ -175,10 +175,11 @@ export function MusicPlayer() {
       >
         <button
           type="button"
+          disabled={!hydrated}
           onClick={togglePlay}
           aria-label={playing ? "Pause ambient music" : "Play ambient music"}
           aria-pressed={playing}
-          className="relative grid h-9 w-9 place-items-center rounded-full"
+          className="relative grid h-9 w-9 place-items-center rounded-full disabled:opacity-50"
         >
           {/* Vinyl record */}
           <svg
@@ -238,10 +239,11 @@ export function MusicPlayer() {
 
         <button
           type="button"
+          disabled={!hydrated}
           onClick={toggleMute}
           aria-label={prefs.muted ? "Unmute" : "Mute"}
           aria-pressed={prefs.muted}
-          className="text-ink/80 hover:bg-soft grid h-8 w-8 place-items-center rounded-full"
+          className="text-ink/80 hover:bg-soft grid h-8 w-8 place-items-center rounded-full disabled:opacity-50"
         >
           <svg
             aria-hidden

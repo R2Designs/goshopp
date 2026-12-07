@@ -2,12 +2,16 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/" },
-};
-
+const TITLE = "goshopp | Luxury Gifts & Premium Shopping in India";
 const DESCRIPTION =
-  "goshopp is a free product search for India: one search compares products from Amazon, Flipkart, Myntra, Croma, Tata CLiQ Luxury and more, with luxury, everyday and budget picks side by side.";
+  "Discover high-end gifts for weddings, housewarmings, birthdays and anniversaries in India. Browse curated picks by occasion and compare products across Indian stores.";
+
+export const metadata: Metadata = {
+  title: { absolute: TITLE },
+  description: DESCRIPTION,
+  alternates: { canonical: "/" },
+  openGraph: { title: TITLE, description: DESCRIPTION, url: "/" },
+};
 
 // The landing view is rendered by <Shell> in app/(main)/layout.tsx; this page adds the site's structured data.
 export default function Home() {

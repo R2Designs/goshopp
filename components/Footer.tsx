@@ -23,6 +23,9 @@ export function Footer() {
       </nav>
       <p className="mt-6">goshopp may earn a commission when you buy through our links.</p>
       <nav aria-label="Footer" className="mt-2 flex justify-center gap-5">
+        <Link href="/gifts" className="rounded underline-offset-4 hover:underline">
+          Luxury gift guides
+        </Link>
         <Link href="/about" className="rounded underline-offset-4 hover:underline">
           About
         </Link>

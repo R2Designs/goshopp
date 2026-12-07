@@ -3,6 +3,7 @@ import type { Category } from "./retailers";
 import type { Product } from "./types";
 
 type GiftOccasion = {
+  slug: string;
   label: string;
   query: string;
   aliases: readonly string[];
@@ -11,8 +12,9 @@ type GiftOccasion = {
   recipient?: "him" | "her";
 };
 
-export const GIFT_OCCASIONS: readonly GiftOccasion[] = [
+export const GIFT_OCCASIONS = [
   {
+    slug: "wedding",
     label: "Weddings",
     query: "Wedding gifts",
     aliases: ["wedding", "weddings", "wedding gift", "gifts for weddings"],
@@ -20,12 +22,14 @@ export const GIFT_OCCASIONS: readonly GiftOccasion[] = [
     setOnly: ["perfume"],
   },
   {
+    slug: "housewarming",
     label: "Housewarming",
     query: "Housewarming gifts",
     aliases: ["housewarming", "house warming", "house warming gifts", "new home gifts"],
     categories: ["table-lamp", "home-decor", "kettle", "coffee-maker"],
   },
   {
+    slug: "birthday-for-him",
     label: "Birthday for him",
     query: "Birthday gifts for him",
     aliases: ["birthday for him", "birthday gift for him", "birthday gifts for men"],
@@ -33,6 +37,7 @@ export const GIFT_OCCASIONS: readonly GiftOccasion[] = [
     recipient: "him",
   },
   {
+    slug: "birthday-for-her",
     label: "Birthday for her",
     query: "Birthday gifts for her",
     aliases: ["birthday for her", "birthday gift for her", "birthday gifts for women"],
@@ -40,18 +45,20 @@ export const GIFT_OCCASIONS: readonly GiftOccasion[] = [
     recipient: "her",
   },
   {
+    slug: "anniversary",
     label: "Anniversary",
     query: "Anniversary gifts",
     aliases: ["anniversary", "anniversary gift"],
     categories: ["perfume", "home-decor", "handbag", "coffee-maker", "table-lamp"],
   },
   {
+    slug: "festive",
     label: "Festive gifts",
     query: "Festive gifts",
     aliases: ["festive gift", "festive gifting", "diwali gifts", "diwali gift"],
     categories: ["home-decor", "coffee-maker", "book", "perfume", "table-lamp"],
   },
-];
+] as const satisfies readonly GiftOccasion[];
 
 export function findGiftOccasion(query: string): GiftOccasion | undefined {
   const text = normalize(query);

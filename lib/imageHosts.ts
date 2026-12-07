@@ -3,6 +3,8 @@
  * next.config.ts (next/image remotePatterns) and to validate shared lists.
  * Mock data uses local photos in /public, so nothing here is needed offline.
  */
+export const SAMPLE_IMAGE_HOSTS = ["covers.openlibrary.org", "cdn.stocksnap.io"];
+
 export const RETAILER_IMAGE_HOSTS = [
   "m.media-amazon.com",
   "images-eu.ssl-images-amazon.com",
@@ -19,6 +21,8 @@ export const RETAILER_IMAGE_HOSTS = [
   "media-ik.croma.com",
   "assets.myntassets.com",
   "*.pepperfry.com",
+  // Sample catalogue photos: Open Library book covers and CC0 StockSnap photos.
+  ...SAMPLE_IMAGE_HOSTS,
 ];
 
 /** True for a same-origin path ("/products/x.jpg") or an https URL on an allowed image host. */

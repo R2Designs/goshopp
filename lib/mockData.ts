@@ -226,7 +226,7 @@ const SEED: Record<Category, Row[]> = {
     ["Nicobar Scented Candle, Monsoon Rain", "Nicobar", 2450, 0, "tata-cliq-luxury", 0.86],
     ["Ellementry Terracotta Planter, Sage", "Ellementry", 2199, 0, "tata-cliq-luxury", 0.8],
     ["Yankee Candle Large Jar Candle, Pink Sands", "Yankee Candle", 2799, 0, "amazon-luxury", 0.82],
-    ["Casacraft Round Rattan Wall Mirror", "Casacraft", 4499, 6999, "pepperfry", 0.7],
+    ["Casacraft Round Wall Mirror", "Casacraft", 4499, 6999, "pepperfry", 0.7],
     ["Orange Tree Wooden Wall Clock, Mustard", "Orange Tree", 2499, 3999, "pepperfry", 0.62],
     ["Fabindia Hand Block Printed Cushion Cover", "Fabindia", 899, 0, "myntra", 0.6],
     ["Home Centre Ceramic Flower Vase, Blush", "Home Centre", 1299, 1999, "myntra", 0.5],
@@ -237,18 +237,64 @@ const SEED: Record<Category, Row[]> = {
     ["Ugaoo Self-Watering Planter, Pastel Pink", "Ugaoo", 499, 699, "amazon", 0.35],
     ["Iris Fragrances Scented Candle Jar, Vanilla", "Iris", 349, 499, "amazon|flipkart", 0.3],
     ["Solimo Round Wall Clock, White", "Solimo", 499, 999, "amazon", 0.2],
-    ["Golden Metal Sunburst Wall Mirror", "Generic", 1999, 3999, "amazon", 0.3],
+    ["Round Wall Mirror with Rope Hanger", "Generic", 1999, 3999, "amazon", 0.3],
     ["Abstract Canvas Wall Art, Set of 3", "Generic", 999, 2499, "amazon|flipkart", 0.25],
     ["Boho Knitted Throw Blanket, Cream", "Generic", 1199, 1999, "flipkart", 0.3],
-    ["Brass Elephant Showpiece", "Generic", 699, 1299, "flipkart", 0.25],
-    ["Pastel Macrame Wall Hanging", "Generic", 399, 799, "meesho", 0.15],
+    ["Glass Tealight Candle Holders, Set of 4", "Generic", 699, 1299, "flipkart", 0.25],
+    ["Macrame Hanging Planter", "Generic", 399, 799, "meesho", 0.15],
   ],
 };
 
-/** Rows that get their own picture per title instead of the shared category photos. */
-const OWN_PICTURE: Partial<Record<Category, string>> = {
-  book: "books", // scripts/book-covers.py
-  "home-decor": "home-decor", // scripts/decor-images.py
+/**
+ * Real photos for rows that don't use the shared category photos (key: title).
+ * Books: the cover from Open Library. Home decor: CC0 photos from StockSnap of the
+ * same kind of item (not the exact product). See public/products/CREDITS.md.
+ */
+const PHOTO_URLS: Record<string, string> = {
+  "The Locked Door": "https://covers.openlibrary.org/b/id/13156268-L.jpg",
+  "The Housemaid": "https://covers.openlibrary.org/b/id/15105883-L.jpg",
+  "The Housemaid's Secret": "https://covers.openlibrary.org/b/id/13439869-L.jpg",
+  "The Housemaid Is Watching": "https://covers.openlibrary.org/b/id/14633291-L.jpg",
+  "Never Lie": "https://covers.openlibrary.org/b/id/13198561-L.jpg",
+  "The Inmate": "https://covers.openlibrary.org/b/id/15286988-L.jpg",
+  "The Coworker": "https://covers.openlibrary.org/b/id/15125038-L.jpg",
+  "The Teacher": "https://covers.openlibrary.org/b/id/14570911-L.jpg",
+  "The Boyfriend": "https://covers.openlibrary.org/b/id/14820506-L.jpg",
+  "Ward D": "https://covers.openlibrary.org/b/id/15125127-L.jpg",
+  "The Silent Patient": "https://covers.openlibrary.org/b/id/9407338-L.jpg",
+  "Behind Closed Doors": "https://covers.openlibrary.org/b/id/9802299-L.jpg",
+  Verity: "https://covers.openlibrary.org/b/id/8747160-L.jpg",
+  "Gone Girl": "https://covers.openlibrary.org/b/id/8368314-L.jpg",
+  "The Girl on the Train": "https://covers.openlibrary.org/b/id/7350360-L.jpg",
+  "The Woman in the Window": "https://covers.openlibrary.org/b/id/8315362-L.jpg",
+  "The Perfect Marriage": "https://covers.openlibrary.org/b/id/10833503-L.jpg",
+  "The Family Upstairs": "https://covers.openlibrary.org/b/id/9133194-L.jpg",
+  "The Guest List": "https://covers.openlibrary.org/b/id/10096112-L.jpg",
+  "The Wife Between Us": "https://covers.openlibrary.org/b/id/10126064-L.jpg",
+  "Art Street Wooden Collage Photo Frame Set of 10, Brown":
+    "https://cdn.stocksnap.io/img-thumbs/960w/8YEIP5GVCW.jpg",
+  "Wooden Gallery Wall Photo Frame Set of 7, Black":
+    "https://cdn.stocksnap.io/img-thumbs/960w/EKOJQ0H3PE.jpg",
+  "Good Earth Ceramic Vase, Lotus Garden": "https://cdn.stocksnap.io/img-thumbs/960w/VMRKBKSM2Q.jpg",
+  "Nicobar Scented Candle, Monsoon Rain": "https://cdn.stocksnap.io/img-thumbs/960w/H9O0VTTYGQ.jpg",
+  "Ellementry Terracotta Planter, Sage": "https://cdn.stocksnap.io/img-thumbs/960w/WB8KRMA9GW.jpg",
+  "Yankee Candle Large Jar Candle, Pink Sands": "https://cdn.stocksnap.io/img-thumbs/960w/SHPHVPLC7T.jpg",
+  "Casacraft Round Wall Mirror": "https://cdn.stocksnap.io/img-thumbs/960w/7WLCWJ9F1J.jpg",
+  "Orange Tree Wooden Wall Clock, Mustard": "https://cdn.stocksnap.io/img-thumbs/960w/SKT4GSYZMJ.jpg",
+  "Fabindia Hand Block Printed Cushion Cover": "https://cdn.stocksnap.io/img-thumbs/960w/KW8EPCQUQR.jpg",
+  "Home Centre Ceramic Flower Vase, Blush": "https://cdn.stocksnap.io/img-thumbs/960w/8C4Z6Z7I3B.jpg",
+  "IKEA FEJKA Artificial Plant in Pot": "https://cdn.stocksnap.io/img-thumbs/960w/ENH6AQJ90J.jpg",
+  "IKEA KNOPPANG Photo Frame, Black": "https://cdn.stocksnap.io/img-thumbs/960w/UNK2Z4WP7I.jpg",
+  "IKEA SINNLIG Scented Candle in Glass": "https://cdn.stocksnap.io/img-thumbs/960w/OVEFAJUOXU.jpg",
+  "IKEA GURLI Cushion Cover, Beige": "https://cdn.stocksnap.io/img-thumbs/960w/X1NQN2EPUV.jpg",
+  "Ugaoo Self-Watering Planter, Pastel Pink": "https://cdn.stocksnap.io/img-thumbs/960w/MHXOSBYZTC.jpg",
+  "Iris Fragrances Scented Candle Jar, Vanilla": "https://cdn.stocksnap.io/img-thumbs/960w/IB1L0U71X9.jpg",
+  "Solimo Round Wall Clock, White": "https://cdn.stocksnap.io/img-thumbs/960w/PFD4T6FBTZ.jpg",
+  "Round Wall Mirror with Rope Hanger": "https://cdn.stocksnap.io/img-thumbs/960w/JRHSFSKQZQ.jpg",
+  "Abstract Canvas Wall Art, Set of 3": "https://cdn.stocksnap.io/img-thumbs/960w/AMQNKBXFIQ.jpg",
+  "Boho Knitted Throw Blanket, Cream": "https://cdn.stocksnap.io/img-thumbs/960w/LQZSN13S95.jpg",
+  "Glass Tealight Candle Holders, Set of 4": "https://cdn.stocksnap.io/img-thumbs/960w/NXJ0DEK459.jpg",
+  "Macrame Hanging Planter": "https://cdn.stocksnap.io/img-thumbs/960w/G4A1655AQD.jpg",
 };
 
 /** Exact product pages for rows that should skip the store search (key: "retailerId|title"). */
@@ -289,7 +335,7 @@ const PHOTOS: Record<Category, number> = {
   "linen-shirt": 13,
   handbag: 14,
   "coffee-maker": 17,
-  book: 0, // see OWN_PICTURE
+  book: 0, // see PHOTO_URLS
   "home-decor": 0,
 };
 
@@ -316,10 +362,7 @@ function build(): Product[] {
           mrp: mrp > p ? mrp : undefined,
           currency: "INR",
           // Real CC0 category photos (public/products); the same product keeps one photo at every store.
-          imageUrl:
-            category in OWN_PICTURE
-              ? `/products/${OWN_PICTURE[category]}/${slugify(title)}.jpg`
-              : `/products/${category}-${row % PHOTOS[category]}.jpg`,
+          imageUrl: PHOTO_URLS[title] ?? `/products/${category}-${row % (PHOTOS[category] || 1)}.jpg`,
           productUrl:
             DIRECT_URLS[`${retailerId}|${title}`] ??
             // Book titles are often shared, so search for the author too.

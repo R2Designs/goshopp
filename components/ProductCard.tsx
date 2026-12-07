@@ -118,7 +118,7 @@ export function ProductCard({
               fill
               sizes="(min-width: 1536px) 16vw, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
               priority={priority}
-              className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]"
+              className={`${p.category === "book" ? "object-contain p-[9%] drop-shadow-lg" : "object-cover"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]`}
             />
           ) : (
             <span className="sr-only">{p.title}</span>

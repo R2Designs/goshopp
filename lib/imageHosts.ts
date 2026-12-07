@@ -22,6 +22,8 @@ export const RETAILER_IMAGE_HOSTS = [
   "assets.myntassets.com",
   "*.pepperfry.com",
   "vsprod.vijaysales.com",
+  "assets-jiocdn.ajio.com",
+  "cdn.shopify.com",
   // Sample catalogue photos: Open Library book covers and CC0 StockSnap photos.
   ...SAMPLE_IMAGE_HOSTS,
 ];

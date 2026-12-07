@@ -386,7 +386,7 @@ function build(): Product[] {
     out.push({
       id: `${hp.store}--${slugify(hp.title)}`,
       title: hp.title,
-      brand: hp.brand,
+      brand: hp.brand || undefined,
       price: hp.price,
       mrp: hp.mrp > hp.price ? hp.mrp : undefined,
       currency: "INR",

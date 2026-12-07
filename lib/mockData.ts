@@ -6,7 +6,7 @@ import type { Product } from "./types";
 /**
  * The built-in catalogue: real listings only, each with its exact product page,
  * the store's own photo and the price seen when it was captured.
- * - lib/giftCatalog.ts: the Luxury Gift Catalog (Amazon, Myntra, Tata CLiQ Luxury, Nykaa).
+ * - lib/giftCatalog.ts: the Luxury Gift Catalog across eight retailers.
  * - lib/handPicked.ts: products added by hand from affiliate stores.
  * There are no made-up sample products any more.
  */
@@ -69,7 +69,7 @@ function build(): Product[] {
       tier: retailer.tier,
       category,
       ...(rating > 0 ? { rating } : {}),
-      // Higher on the store's own bestseller / popularity list ranks higher here.
+      // A higher position in the item's source list gets a higher curation score.
       curatedScore: Math.round(Math.max(0.1, 0.95 - position / 60) * 100) / 100,
     });
   }
@@ -78,25 +78,6 @@ function build(): Product[] {
     const retailer = getRetailer(hp.store);
     if (!retailer) throw new Error(`Unknown retailer in handPicked: ${hp.store}`);
     push({
-      id: `${hp.store}--${slugify(hp.title)}`,
-      title: hp.title,
-      brand: hp.brand || undefined,
-      price: hp.price,
-      mrp: hp.mrp > hp.price ? hp.mrp : undefined,
-      currency: "INR",
-      imageUrl: hp.image,
-      productUrl: hp.url,
-      retailerId: hp.store,
-      tier: retailer.tier,
-      category: hp.category,
-      curatedScore: hp.curated,
-    });
-  }
-  // Real products with exact pages and store photos (lib/handPicked.ts).
-  for (const hp of HAND_PICKED) {
-    const retailer = getRetailer(hp.store);
-    if (!retailer) throw new Error(`Unknown retailer in handPicked: ${hp.store}`);
-    out.push({
       id: `${hp.store}--${slugify(hp.title)}`,
       title: hp.title,
       brand: hp.brand || undefined,

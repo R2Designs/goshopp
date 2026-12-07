@@ -1,7 +1,7 @@
 /**
  * Retailer image CDNs that real providers are likely to return. Used by
  * next.config.ts (next/image remotePatterns) and to validate shared lists.
- * Mock data uses local photos in /public, so nothing here is needed offline.
+ * The built-in catalogue also uses retailer-hosted product photos.
  */
 export const SAMPLE_IMAGE_HOSTS = ["covers.openlibrary.org", "cdn.stocksnap.io"];
 
@@ -19,6 +19,7 @@ export const RETAILER_IMAGE_HOSTS = [
   "media-assets.swiggy.com",
   "cdn.grofers.com",
   "media-ik.croma.com",
+  "media.tatacroma.com",
   "assets.myntassets.com",
   "*.pepperfry.com",
   "vsprod.vijaysales.com",

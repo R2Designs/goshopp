@@ -29,9 +29,10 @@ Other scripts:
 | `pnpm typecheck` | `tsc --noEmit`                |
 | `pnpm format`    | Prettier (with Tailwind sort) |
 
-With no API keys, goshopp uses a built-in catalogue of real listings (`lib/giftCatalog.ts`, about 500 products
-from Amazon India, Myntra, Tata CLiQ Luxury and Nykaa, plus hand-picked products in `lib/handPicked.ts`). Each has
-its exact product page, the store's own photo and the price seen when it was captured, so prices can drift.
+With no API keys, goshopp uses its built-in catalogue (`lib/giftCatalog.ts`). It includes 1,000 gift listings
+from Amazon India, Myntra, Tata CLiQ Luxury, Nykaa, Nykaa Fashion, AJIO, Flipkart and Croma, plus hand-picked
+products in `lib/handPicked.ts`. Listings link to the exact product page and retailer-hosted photo. Catalogue
+prices and any availability shown reflect the capture date.
 `public/products/` keeps the old sample photos only so lists people saved earlier still show an image.
 
 ## Environment variables
@@ -172,8 +173,9 @@ The first enabled wrapper that accepts a URL wins; errors fall through to the ne
 
 ## Data sources and scraping
 
-**goshopp does not scrape.** All real product data must come from official APIs or affiliate-network product
-feeds. Do not add code that bypasses robots.txt, terms of service, logins, rate limits or CAPTCHAs.
+**goshopp does not scrape.** Live product integrations use official APIs or affiliate-network product feeds.
+The built-in catalogue is a dated, curated snapshot with direct retailer links. Do not add code that bypasses
+robots.txt, terms of service, logins, rate limits or CAPTCHAs.
 Respect each API’s limits (the Flipkart adapter enforces 20 requests/second and never caches feed URLs
 longer than 9 hours, because they expire after about 10).
 

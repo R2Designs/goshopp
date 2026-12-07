@@ -448,6 +448,51 @@ export const GUIDES: Guide[] = [
     ],
     popular: ["freida mcfadden books", "the housemaid", "psychological thriller books", "the silent patient"],
   },
+  {
+    slug: "home-decor",
+    category: "home-decor",
+    name: "Home decor",
+    query: "home decor",
+    title: "Home decor in India: vases, candles, mirrors and more",
+    description:
+      "Compare home decor from Good Earth and Nicobar to IKEA, Pepperfry and Amazon: vases, scented candles, cushions, wall mirrors, clocks, planters and wall art.",
+    intro:
+      "Small things change a room the most: a vase on the console, a candle by the bed, a mirror that bounces light around. Here are decor picks from designer, everyday and budget stores side by side, plus a few tips so the pieces work together.",
+    lookFor: [
+      {
+        title: "Pick a palette",
+        body: "Choose two or three colours that already appear in the room (a sofa, curtains, the floor) and buy decor in those. It looks put-together even when pieces come from different stores.",
+      },
+      {
+        title: "Size and scale",
+        body: "A wall mirror or art piece usually looks right at about two thirds of the width of the furniture below it. Group small pieces in odd numbers so they read as one.",
+      },
+      {
+        title: "Materials",
+        body: "Ceramic, brass, rattan and cotton age well. For candles, look for soy or coconut wax and a cotton wick, which burn cleaner than cheap paraffin.",
+      },
+      {
+        title: "Delivery and returns",
+        body: "Glass, ceramic and mirrors can break in transit. Check that the store offers easy replacements for damaged items before you order.",
+      },
+    ],
+    priceBands: {
+      budget: "roughly ₹300 to ₹1,500 for vases, candles, frames and cushion covers",
+      everyday: "roughly ₹1,500 to ₹5,000 for rattan mirrors, wall clocks and designer-look pieces",
+      premium: "₹5,000 and up for Good Earth, Nicobar and other designer decor",
+    },
+    faqs: [
+      {
+        q: "What decor makes a small room look bigger?",
+        a: "A large mirror opposite or beside a window, light colours, and fewer but bigger pieces instead of many small ones.",
+      },
+      {
+        q: "Are scented candles safe indoors?",
+        a: "Yes, with care: trim the wick, never leave one burning unattended, and keep it away from curtains. Soy and coconut wax candles make less soot.",
+      },
+    ],
+    popular: ["flower vase", "scented candle", "wall mirror", "cushion cover"],
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {

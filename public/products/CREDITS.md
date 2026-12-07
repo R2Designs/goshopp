@@ -132,3 +132,8 @@ Sample-catalogue photos, all CC0 (public domain) via Openverse. No attribution i
 
 `books/*.jpg` are plain typographic covers (title and author on a solid colour) drawn by
 `scripts/book-covers.py`. They are not the publishers' cover art; real listings will use the store's image.
+
+## Home decor pictures
+
+`home-decor/*.jpg` are flat illustrations of the kind of item (vase, candle, mirror…) drawn by
+`scripts/decor-images.py`, not photos of the exact products.

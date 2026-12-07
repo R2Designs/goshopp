@@ -65,13 +65,32 @@ export const SYNONYMS: Record<Category, string[]> = {
     "thriller",
     "thrillers",
   ],
+  "home-decor": [
+    "home decor",
+    "decor",
+    "home decoration",
+    "vase",
+    "flower vase",
+    "cushion",
+    "cushion cover",
+    "scented candle",
+    "candle",
+    "wall art",
+    "wall decor",
+    "wall mirror",
+    "mirror",
+    "wall clock",
+    "planter",
+    "photo frame",
+    "showpiece",
+  ],
 };
 
 /**
  * Short synonyms one typo away from unrelated words ("book" vs "boot", "look",
- * "cook"): these only count as a category hit when typed exactly.
+ * "cook"; "vase" vs "case"): these only count as a category hit when typed exactly.
  */
-const EXACT_ONLY = new Set(["book", "books"]);
+const EXACT_ONLY = new Set(["book", "books", "vase"]);
 
 /** Optimal-string-alignment distance (Levenshtein + adjacent transpositions). */
 export function editDistance(a: string, b: string): number {

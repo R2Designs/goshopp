@@ -10,7 +10,8 @@ export type Category =
   | "linen-shirt"
   | "handbag"
   | "coffee-maker"
-  | "book";
+  | "book"
+  | "home-decor";
 
 export interface Retailer {
   id: string;

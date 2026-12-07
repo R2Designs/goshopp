@@ -8,8 +8,17 @@ import { getRetailer } from "@/lib/retailers";
  * ones the catalogue has nothing for. Prices are the store's own, live.
  */
 const STORES = ["amazon", "flipkart", "myntra", "ajio-luxe", "croma", "nykaa-fashion"];
-/** Book searches go to the stores that actually sell books. */
-const BOOK_STORES = ["amazon", "flipkart", "crossword"];
+/** Some categories have their own set of stores that actually sell them. */
+const CATEGORY_STORES: Record<string, string[]> = {
+  book: ["amazon", "flipkart", "crossword"],
+  "home-decor": ["amazon", "flipkart", "pepperfry", "ikea", "myntra"],
+};
+
+function storesFor(q: string): string[] {
+  const cats = queryCategories(q);
+  const hit = Object.keys(CATEGORY_STORES).find((c) => cats.has(c as never));
+  return hit ? CATEGORY_STORES[hit] : STORES;
+}
 
 export function storeSearchHref(retailerId: string, query: string): string | null {
   const r = getRetailer(retailerId);
@@ -27,7 +36,7 @@ export function StoreSearchLinks({ query, className = "" }: { query: string; cla
         See live prices for <span className="text-ink font-semibold">“{q}”</span> at:
       </p>
       <ul className="flex flex-wrap gap-2">
-        {(queryCategories(q).has("book") ? BOOK_STORES : STORES).map((id) => {
+        {storesFor(q).map((id) => {
           const r = getRetailer(id);
           const href = storeSearchHref(id, q);
           if (!r || !href) return null;

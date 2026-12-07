@@ -218,6 +218,37 @@ const SEED: Record<Category, Row[]> = {
     ["The Guest List", "Lucy Foley", 329, 499, "flipkart", 0.8],
     ["The Wife Between Us", "Greer Hendricks & Sarah Pekkanen", 349, 499, "amazon", 0.78],
   ],
+  // Home decor: vases, candles, cushions, mirrors, clocks, planters and wall art.
+  "home-decor": [
+    ["Art Street Wooden Collage Photo Frame Set of 10, Brown", "Art Street", 849, 2499, "amazon", 0.96],
+    ["Wooden Gallery Wall Photo Frame Set of 7, Black", "Generic", 1099, 1999, "flipkart", 0.3],
+    ["Good Earth Ceramic Vase, Lotus Garden", "Good Earth", 6500, 0, "tata-cliq-luxury", 0.92],
+    ["Nicobar Scented Candle, Monsoon Rain", "Nicobar", 2450, 0, "tata-cliq-luxury", 0.86],
+    ["Ellementry Terracotta Planter, Sage", "Ellementry", 2199, 0, "tata-cliq-luxury", 0.8],
+    ["Yankee Candle Large Jar Candle, Pink Sands", "Yankee Candle", 2799, 0, "amazon-luxury", 0.82],
+    ["Casacraft Round Rattan Wall Mirror", "Casacraft", 4499, 6999, "pepperfry", 0.7],
+    ["Orange Tree Wooden Wall Clock, Mustard", "Orange Tree", 2499, 3999, "pepperfry", 0.62],
+    ["Fabindia Hand Block Printed Cushion Cover", "Fabindia", 899, 0, "myntra", 0.6],
+    ["Home Centre Ceramic Flower Vase, Blush", "Home Centre", 1299, 1999, "myntra", 0.5],
+    ["IKEA FEJKA Artificial Plant in Pot", "IKEA", 599, 0, "ikea", 0.45],
+    ["IKEA KNOPPANG Photo Frame, Black", "IKEA", 349, 0, "ikea", 0.4],
+    ["IKEA SINNLIG Scented Candle in Glass", "IKEA", 299, 0, "ikea", 0.35],
+    ["IKEA GURLI Cushion Cover, Beige", "IKEA", 299, 0, "ikea", 0.35],
+    ["Ugaoo Self-Watering Planter, Pastel Pink", "Ugaoo", 499, 699, "amazon", 0.35],
+    ["Iris Fragrances Scented Candle Jar, Vanilla", "Iris", 349, 499, "amazon|flipkart", 0.3],
+    ["Solimo Round Wall Clock, White", "Solimo", 499, 999, "amazon", 0.2],
+    ["Golden Metal Sunburst Wall Mirror", "Generic", 1999, 3999, "amazon", 0.3],
+    ["Abstract Canvas Wall Art, Set of 3", "Generic", 999, 2499, "amazon|flipkart", 0.25],
+    ["Boho Knitted Throw Blanket, Cream", "Generic", 1199, 1999, "flipkart", 0.3],
+    ["Brass Elephant Showpiece", "Generic", 699, 1299, "flipkart", 0.25],
+    ["Pastel Macrame Wall Hanging", "Generic", 399, 799, "meesho", 0.15],
+  ],
+};
+
+/** Rows that get their own picture per title instead of the shared category photos. */
+const OWN_PICTURE: Partial<Record<Category, string>> = {
+  book: "books", // scripts/book-covers.py
+  "home-decor": "home-decor", // scripts/decor-images.py
 };
 
 /** Exact product pages for rows that should skip the store search (key: "retailerId|title"). */
@@ -258,7 +289,8 @@ const PHOTOS: Record<Category, number> = {
   "linen-shirt": 13,
   handbag: 14,
   "coffee-maker": 17,
-  book: 0, // books use their own cover per title (public/products/books, see scripts/book-covers.py)
+  book: 0, // see OWN_PICTURE
+  "home-decor": 0,
 };
 
 /** Round to a retail-looking price ending in 9 (e.g. 2,537 → 2,539). */
@@ -285,8 +317,8 @@ function build(): Product[] {
           currency: "INR",
           // Real CC0 category photos (public/products); the same product keeps one photo at every store.
           imageUrl:
-            category === "book"
-              ? `/products/books/${slugify(title)}.jpg`
+            category in OWN_PICTURE
+              ? `/products/${OWN_PICTURE[category]}/${slugify(title)}.jpg`
               : `/products/${category}-${row % PHOTOS[category]}.jpg`,
           productUrl:
             DIRECT_URLS[`${retailerId}|${title}`] ??
@@ -304,7 +336,7 @@ function build(): Product[] {
   return out;
 }
 
-/** The full mock catalogue (~180 listings across 15 stores). */
+/** The full mock catalogue (~200 listings across 15 stores). */
 export const MOCK_PRODUCTS: Product[] = build();
 
 const byId = new Map(MOCK_PRODUCTS.map((p) => [p.id, p]));

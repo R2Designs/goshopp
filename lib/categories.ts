@@ -17,6 +17,8 @@ export const CATEGORY_ICONS: Record<Category | "default", string> = {
   "coffee-maker":
     '<path d="M6 3h12v4H6z"/><path d="M7 7l2 4h6l2-4"/><path d="M8.5 13.5h7v3.2a3 3 0 0 1-3 3h-1a3 3 0 0 1-3-3z"/><path d="M15.5 14.5h1.2a1.4 1.4 0 0 1 0 2.8h-1.2M5 21.2h14"/>',
   book: '<path d="M4 5.5C6.5 4.3 9.3 4.3 12 6c2.7-1.7 5.5-1.7 8-.5V19c-2.5-1.2-5.3-1.2-8 .5-2.7-1.7-5.5-1.7-8-.5z"/><path d="M12 6v13.5"/>',
+  "home-decor":
+    '<path d="M8.5 21h7M9 21c-2.5-2-3.5-5-2.2-8.5L8.5 9h7l1.7 3.5C18.5 16 17.5 19 15 21"/><path d="M10 9V6.5h4V9"/><path d="M12 6.5V3.5M12 3.5c1.6-.2 2.8.6 3.2 1.8M12 3.5c-1.4-.6-2.8-.2-3.6.9"/>',
   default: '<path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
 };
 
@@ -31,4 +33,5 @@ export const CATEGORY_BAR: { id: Category; label: string; query: string; tint: s
   { id: "handbag", label: "Bags", query: "handbag", tint: "var(--lavande)" },
   { id: "coffee-maker", label: "Coffee", query: "coffee maker", tint: "var(--pistache)" },
   { id: "book", label: "Books", query: "books", tint: "var(--beurre)" },
+  { id: "home-decor", label: "Decor", query: "home decor", tint: "var(--bleu-poudre)" },
 ];

@@ -92,6 +92,25 @@ function build(): Product[] {
       curatedScore: hp.curated,
     });
   }
+  // Real products with exact pages and store photos (lib/handPicked.ts).
+  for (const hp of HAND_PICKED) {
+    const retailer = getRetailer(hp.store);
+    if (!retailer) throw new Error(`Unknown retailer in handPicked: ${hp.store}`);
+    out.push({
+      id: `${hp.store}--${slugify(hp.title)}`,
+      title: hp.title,
+      brand: hp.brand || undefined,
+      price: hp.price,
+      mrp: hp.mrp > hp.price ? hp.mrp : undefined,
+      currency: "INR",
+      imageUrl: hp.image,
+      productUrl: hp.url,
+      retailerId: hp.store,
+      tier: retailer.tier,
+      category: hp.category,
+      curatedScore: hp.curated,
+    });
+  }
   return out;
 }
 

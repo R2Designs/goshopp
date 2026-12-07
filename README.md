@@ -43,6 +43,7 @@ See [`.env.example`](.env.example). All are optional.
 | `NEXT_PUBLIC_SITE_URL`                                                     | Public URL for OG/sitemap/canonical links                                 |
 | `NEXT_PUBLIC_CONTACT_EMAIL`                                                | Contact address shown on `/privacy`                                       |
 | `FFFSHOP_DISABLE_MOCK`                                                     | `1` hides the sample catalogue                                            |
+| `SHOW_PLACEHOLDER_PRODUCTS`                                                | `1` shows sample products with no real product page (hidden by default)
 | `AMAZON_CREATORS_CREDENTIAL_ID` / `_SECRET`, `AMAZON_MARKETPLACE`          | Amazon Creators API (replaces PA-API, retired 15 May 2026). Stub for now  |
 | `AMAZON_ASSOCIATE_TAG`                                                     | Associates tag; added to every outbound amazon.in link right away         |
 | `FLIPKART_AFFILIATE_ID` / `FLIPKART_AFFILIATE_TOKEN`                       | Flipkart Affiliate API (`Fk-Affiliate-Id` / `Fk-Affiliate-Token` headers) |

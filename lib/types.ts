@@ -25,6 +25,12 @@ export interface Product {
   rating?: number;
   /** 0–1, used for "Something Unique" ranking. */
   curatedScore?: number;
+  /**
+   * Sample-catalogue row with no real product page (its link is only a store
+   * search). Hidden from results unless SHOW_PLACEHOLDER_PRODUCTS=1; delete
+   * every seed row that gets this flag to remove them for good.
+   */
+  placeholder?: boolean;
 }
 
 export interface SearchOptions {

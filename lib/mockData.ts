@@ -367,6 +367,8 @@ function build(): Product[] {
             DIRECT_URLS[`${retailerId}|${title}`] ??
             // Book titles are often shared, so search for the author too.
             retailer.searchUrl(category === "book" ? `${title} ${brand}` : title),
+          // No exact product page: the link is only a store search.
+          ...(DIRECT_URLS[`${retailerId}|${title}`] ? {} : { placeholder: true }),
           retailerId,
           tier: retailer.tier,
           category,

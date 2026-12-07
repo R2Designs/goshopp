@@ -31,6 +31,15 @@ function drifted(p: Product, now = new Date()): Product {
 }
 
 /**
+ * Sample rows without a real product page are hidden unless
+ * SHOW_PLACEHOLDER_PRODUCTS=1. Lookups still resolve them, so items people
+ * already saved keep working.
+ */
+function visible(p: Product): boolean {
+  return !p.placeholder || process.env.SHOW_PLACEHOLDER_PRODUCTS === "1";
+}
+
+/**
  * Offline provider backed by the seed catalogue in lib/mockData.ts.
  * It spans every tier and store, so `tier` here is only nominal.
  * Disable with FFFSHOP_DISABLE_MOCK=1 once real providers are live.
@@ -44,7 +53,8 @@ export const mockProvider: SearchProvider = {
     // Simulate a little network latency so loading states are visible in dev.
     await delay(180 + Math.random() * 220, signal);
     const cats = queryCategories(q);
-    return MOCK_PRODUCTS.map((p) => ({ p, r: relevance(p, q, cats) }))
+    return MOCK_PRODUCTS.filter(visible)
+      .map((p) => ({ p, r: relevance(p, q, cats) }))
       .filter((x) => x.r > 0)
       .sort((a, b) => b.r - a.r)
       .slice(0, limit)

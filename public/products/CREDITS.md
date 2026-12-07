@@ -128,12 +128,13 @@ Sample-catalogue photos, all CC0 (public domain) via Openverse. No attribution i
 | coffee-maker-15.jpg | Free coffee making machine bar            | unknown             | [rawpixel](https://www.rawpixel.com/image/5926014/photo-image-public-domain-coffee-free)                                 | CC0     |
 | coffee-maker-16.jpg | Barista Coffee                            | Malidate Van        | [stocksnap](https://stocksnap.io/photo/barista-coffee-ZCW5B7GXFY)                                                        | CC0     |
 
-## Book covers
+## Books and home decor
 
-`books/*.jpg` are plain typographic covers (title and author on a solid colour) drawn by
-`scripts/book-covers.py`. They are not the publishers' cover art; real listings will use the store's image.
+These are not files in this folder; the sample catalogue links to them (see `PHOTO_URLS` in
+`lib/mockData.ts`) and Next.js serves optimised copies.
 
-## Home decor pictures
-
-`home-decor/*.jpg` are flat illustrations of the kind of item (vase, candle, mirror…) drawn by
-`scripts/decor-images.py`, not photos of the exact products.
+- **Book covers** come from the [Open Library Covers API](https://openlibrary.org/dev/docs/api/covers)
+  (`covers.openlibrary.org`). Covers are the publishers' artwork, shown to identify the book.
+- **Home decor photos** are CC0 photos from [StockSnap](https://stocksnap.io) (`cdn.stocksnap.io`)
+  of the same kind of item (a vase, a candle, a wall clock). They are not photos of the exact
+  branded products; real listings will use the store's own image.

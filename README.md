@@ -29,7 +29,7 @@ Other scripts:
 | `pnpm typecheck` | `tsc --noEmit`                |
 | `pnpm format`    | Prettier (with Tailwind sort) |
 
-With no API keys, goshopp uses a built-in sample catalogue (~155 listings across 8 categories and 14
+With no API keys, goshopp uses a built-in sample catalogue (~185 listings across 9 categories and 15
 stores, including sample IKEA items) with real public-domain (CC0) category photos stored in `public/products/` (sources in
 `public/products/CREDITS.md`), so everything works offline. They are generic photos per category, not the
 exact branded products; real listings will use images from the stores' APIs.

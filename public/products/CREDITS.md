@@ -127,3 +127,8 @@ Sample-catalogue photos, all CC0 (public domain) via Openverse. No attribution i
 | table-lamp-17.jpg   | Magazines Newspaper                       | Breather            | [stocksnap](https://stocksnap.io/photo/magazines-newspaper-G805IOD7WJ)                                                   | CC0     |
 | coffee-maker-15.jpg | Free coffee making machine bar            | unknown             | [rawpixel](https://www.rawpixel.com/image/5926014/photo-image-public-domain-coffee-free)                                 | CC0     |
 | coffee-maker-16.jpg | Barista Coffee                            | Malidate Van        | [stocksnap](https://stocksnap.io/photo/barista-coffee-ZCW5B7GXFY)                                                        | CC0     |
+
+## Book covers
+
+`books/*.jpg` are plain typographic covers (title and author on a solid colour) drawn by
+`scripts/book-covers.py`. They are not the publishers' cover art; real listings will use the store's image.

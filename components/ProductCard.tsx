@@ -172,6 +172,14 @@ export function ProductCard({
             ) : null}
           </div>
           <p className="text-muted-ink truncate text-sm">
+            {p.category === "book" && p.brand ? (
+              <>
+                <span className="sr-only">by </span>
+                {p.brand}
+                <span aria-hidden> · </span>
+                <span className="sr-only">, </span>
+              </>
+            ) : null}
             <span className="sr-only">Sold by </span>
             {store}
           </p>

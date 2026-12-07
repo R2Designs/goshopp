@@ -52,7 +52,26 @@ export const SYNONYMS: Record<Category, string[]> = {
     "pour over",
     "moka pot",
   ],
+  book: [
+    "book",
+    "books",
+    "novel",
+    "novels",
+    "paperback",
+    "hardcover",
+    "fiction",
+    "non fiction",
+    "bestseller",
+    "thriller",
+    "thrillers",
+  ],
 };
+
+/**
+ * Short synonyms one typo away from unrelated words ("book" vs "boot", "look",
+ * "cook"): these only count as a category hit when typed exactly.
+ */
+const EXACT_ONLY = new Set(["book", "books"]);
 
 /** Optimal-string-alignment distance (Levenshtein + adjacent transpositions). */
 export function editDistance(a: string, b: string): number {
@@ -97,7 +116,7 @@ export function queryCategories(q: string): Set<Category> {
       }
       const tt = term.split(" ");
       // Multi-word synonyms need every word to fuzzy-match; single words fuzzy-match one token.
-      if (tt.every((w) => qt.some((t) => fuzzyEq(t, w)))) {
+      if (tt.every((w) => qt.some((t) => (EXACT_ONLY.has(w) ? t === w : fuzzyEq(t, w))))) {
         hits.add(cat);
         break;
       }

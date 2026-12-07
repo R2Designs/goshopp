@@ -29,10 +29,10 @@ Other scripts:
 | `pnpm typecheck` | `tsc --noEmit`                |
 | `pnpm format`    | Prettier (with Tailwind sort) |
 
-With no API keys, goshopp uses a built-in sample catalogue (~210 listings across 10 categories and 15
-stores, including sample IKEA items) with real public-domain (CC0) category photos stored in `public/products/` (sources in
-`public/products/CREDITS.md`), so everything works offline. They are generic photos per category, not the
-exact branded products; real listings will use images from the stores' APIs.
+With no API keys, goshopp uses a built-in catalogue of real listings (`lib/giftCatalog.ts`, about 500 products
+from Amazon India, Myntra, Tata CLiQ Luxury and Nykaa, plus hand-picked products in `lib/handPicked.ts`). Each has
+its exact product page, the store's own photo and the price seen when it was captured, so prices can drift.
+`public/products/` keeps the old sample photos only so lists people saved earlier still show an image.
 
 ## Environment variables
 
@@ -43,7 +43,7 @@ See [`.env.example`](.env.example). All are optional.
 | `NEXT_PUBLIC_SITE_URL`                                                     | Public URL for OG/sitemap/canonical links                                 |
 | `NEXT_PUBLIC_CONTACT_EMAIL`                                                | Contact address shown on `/privacy`                                       |
 | `FFFSHOP_DISABLE_MOCK`                                                     | `1` hides the sample catalogue                                            |
-| `SHOW_PLACEHOLDER_PRODUCTS`                                                | `1` shows sample products with no real product page (hidden by default)
+| `SHOW_PLACEHOLDER_PRODUCTS`                                                | `1` shows sample products with no real product page (hidden by default)   |
 | `AMAZON_CREATORS_CREDENTIAL_ID` / `_SECRET`, `AMAZON_MARKETPLACE`          | Amazon Creators API (replaces PA-API, retired 15 May 2026). Stub for now  |
 | `AMAZON_ASSOCIATE_TAG`                                                     | Associates tag; added to every outbound amazon.in link right away         |
 | `FLIPKART_AFFILIATE_ID` / `FLIPKART_AFFILIATE_TOKEN`                       | Flipkart Affiliate API (`Fk-Affiliate-Id` / `Fk-Affiliate-Token` headers) |

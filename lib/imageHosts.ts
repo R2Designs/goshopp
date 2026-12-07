@@ -21,6 +21,7 @@ export const RETAILER_IMAGE_HOSTS = [
   "media-ik.croma.com",
   "assets.myntassets.com",
   "*.pepperfry.com",
+  "vsprod.vijaysales.com",
   // Sample catalogue photos: Open Library book covers and CC0 StockSnap photos.
   ...SAMPLE_IMAGE_HOSTS,
 ];

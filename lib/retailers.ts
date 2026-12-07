@@ -71,6 +71,40 @@ export const RETAILERS: Retailer[] = [
     searchUrl: (q) => `https://www.ajio.com/search/?text=${enc(q)}`,
   },
 
+  {
+    // Jewellery and watches (Tata). Affiliate via Cuelinks.
+    id: "tanishq",
+    name: "Tanishq",
+    tier: "premium",
+    homepage: "https://www.tanishq.co.in",
+    domains: ["tanishq.co.in"],
+    monogram: "Tq",
+    brandColor: "#832729",
+    searchUrl: (q) => `https://www.tanishq.co.in/search?q=${enc(q)}`,
+  },
+  {
+    // Luxury Ayurvedic beauty. Affiliate via Cuelinks.
+    id: "forest-essentials",
+    name: "Forest Essentials",
+    tier: "premium",
+    homepage: "https://www.forestessentialsindia.com",
+    domains: ["forestessentialsindia.com"],
+    monogram: "FE",
+    brandColor: "#5B4A2E",
+    searchUrl: (q) => `https://www.forestessentialsindia.com/extsearch/result/?q=${enc(q)}`,
+  },
+  {
+    // Luxury Ayurvedic beauty. Affiliate via Cuelinks and Admitad.
+    id: "kama-ayurveda",
+    name: "Kama Ayurveda",
+    tier: "premium",
+    homepage: "https://www.kamaayurveda.com",
+    domains: ["kamaayurveda.com"],
+    monogram: "KA",
+    brandColor: "#1F1F1F",
+    searchUrl: (q) => `https://www.kamaayurveda.com/in/search?q=${enc(q)}`,
+  },
+
   // ── Everyday / quick-commerce ───────────────────────────────────────
   {
     id: "swiggy-instamart",
@@ -158,6 +192,73 @@ export const RETAILERS: Retailer[] = [
   },
 
   {
+    // Fashion and electronics. Affiliate via Cuelinks.
+    id: "tata-cliq",
+    name: "Tata CLiQ",
+    tier: "everyday",
+    homepage: "https://www.tatacliq.com",
+    domains: ["tatacliq.com"],
+    monogram: "TC",
+    brandColor: "#DA1C5C",
+    searchUrl: (q) => `https://www.tatacliq.com/search/?searchCategory=all&text=${enc(q)}`,
+  },
+  {
+    // Affiliate via Cuelinks.
+    id: "ajio",
+    name: "Ajio",
+    tier: "everyday",
+    homepage: "https://www.ajio.com",
+    domains: ["ajio.com"],
+    monogram: "Aj",
+    brandColor: "#2C4152",
+    searchUrl: (q) => `https://www.ajio.com/search/?text=${enc(q)}`,
+  },
+  {
+    // Beauty and skincare. Affiliate via Cuelinks.
+    id: "nykaa",
+    name: "Nykaa",
+    tier: "everyday",
+    homepage: "https://www.nykaa.com",
+    domains: ["nykaa.com"],
+    monogram: "Ny",
+    brandColor: "#FC2779",
+    searchUrl: (q) => `https://www.nykaa.com/search/result/?q=${enc(q)}`,
+  },
+  {
+    // Electronics and appliances. Affiliate via Cuelinks.
+    id: "vijay-sales",
+    name: "Vijay Sales",
+    tier: "everyday",
+    homepage: "https://www.vijaysales.com",
+    domains: ["vijaysales.com"],
+    monogram: "VS",
+    brandColor: "#E31E24",
+    searchUrl: (q) => `https://www.vijaysales.com/search-listing?q=${enc(q)}`,
+  },
+  {
+    // Affiliate via Cuelinks.
+    id: "h-and-m",
+    name: "H&M",
+    tier: "everyday",
+    homepage: "https://www2.hm.com/en_in/",
+    domains: ["hm.com"],
+    monogram: "HM",
+    brandColor: "#E50010",
+    searchUrl: (q) => `https://www2.hm.com/en_in/search-results.html?q=${enc(q)}`,
+  },
+  {
+    // Affiliate via Cuelinks.
+    id: "uniqlo",
+    name: "Uniqlo",
+    tier: "everyday",
+    homepage: "https://www.uniqlo.com/in/en/",
+    domains: ["uniqlo.com"],
+    monogram: "Uq",
+    brandColor: "#FF0000",
+    searchUrl: (q) => `https://www.uniqlo.com/in/en/search?q=${enc(q)}`,
+  },
+
+  {
     // Premium brands sold on Amazon.in (Amazon Luxury Stores). Same domain and
     // affiliate tag as "amazon", but listed with the premium stores.
     id: "amazon-luxury",
@@ -210,6 +311,39 @@ export const RETAILERS: Retailer[] = [
     monogram: "Me",
     brandColor: "#9F2089",
     searchUrl: (q) => `https://www.meesho.com/search?q=${enc(q)}`,
+  },
+  {
+    // Audio and wearables. Affiliate via Cuelinks.
+    id: "boat",
+    name: "boAt",
+    tier: "budget",
+    homepage: "https://www.boat-lifestyle.com",
+    domains: ["boat-lifestyle.com"],
+    monogram: "bA",
+    brandColor: "#E10600",
+    searchUrl: (q) => `https://www.boat-lifestyle.com/search?q=${enc(q)}`,
+  },
+  {
+    // Casual fashion. Affiliate via Cuelinks.
+    id: "bewakoof",
+    name: "Bewakoof",
+    tier: "budget",
+    homepage: "https://www.bewakoof.com",
+    domains: ["bewakoof.com"],
+    monogram: "Bw",
+    brandColor: "#FDD835",
+    searchUrl: (q) => `https://www.bewakoof.com/search/${enc(q)}`,
+  },
+  {
+    // Sports and outdoor. Affiliate via Cuelinks.
+    id: "decathlon",
+    name: "Decathlon",
+    tier: "budget",
+    homepage: "https://www.decathlon.in",
+    domains: ["decathlon.in"],
+    monogram: "Dc",
+    brandColor: "#0082C3",
+    searchUrl: (q) => `https://www.decathlon.in/search?query=${enc(q)}`,
   },
 ];
 

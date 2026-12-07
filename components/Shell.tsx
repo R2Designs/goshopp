@@ -93,6 +93,9 @@ function TrendingShelf({ onSearch }: { onSearch: (q: string) => void }) {
     return () => ac.abort();
   }, []);
 
+  // Nothing to show (e.g. only sample products, which are hidden): skip the shelf.
+  if (products?.length === 0) return null;
+
   return (
     <section aria-labelledby="trending" className="mt-12">
       <div className="mb-6 flex items-end justify-between gap-4">
@@ -101,7 +104,7 @@ function TrendingShelf({ onSearch }: { onSearch: (q: string) => void }) {
             Trending right now
           </h2>
           <p className="text-muted-ink mt-1 text-sm">
-            Hand-picked finds and the best deals across 15 stores.
+            Hand-picked finds and the best deals across 27 stores.
           </p>
         </div>
         <button

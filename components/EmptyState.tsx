@@ -44,9 +44,9 @@ export function EmptyState({ query }: { query: string }) {
   return (
     <div className="flex flex-col items-center py-16 text-center">
       <EmptyShopWindow />
-      <h2 className="mt-6 text-2xl font-bold">Nothing here yet. Try another word?</h2>
+      <h2 className="mt-6 text-2xl font-bold">No listings for this yet.</h2>
       <p className="text-muted-ink mt-2">
-        We couldn’t find “{query}” in the shops we visit. Try something simpler, like “kettle” or “perfume”.
+        We don’t have product listings for “{query}” yet. Tap a store above to see its live prices.
       </p>
     </div>
   );

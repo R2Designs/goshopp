@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Shopping guides: the best products in India, compared",
   description:
-    "Buying guides for kettles, sneakers, perfumes, lamps, headphones, linen shirts, handbags and coffee makers, with picks from luxury, everyday and budget stores.",
+    "Buying guides for kettles, sneakers, perfumes, lamps, headphones, linen shirts, handbags, coffee makers and books, with picks from luxury, everyday and budget stores.",
   alternates: { canonical: "/best" },
 };
 

@@ -1,3 +1,4 @@
+import { queryCategories } from "@/lib/matching";
 import { getRetailer } from "@/lib/retailers";
 
 /**
@@ -7,6 +8,8 @@ import { getRetailer } from "@/lib/retailers";
  * ones the catalogue has nothing for. Prices are the store's own, live.
  */
 const STORES = ["amazon", "flipkart", "myntra", "ajio-luxe", "croma", "nykaa-fashion"];
+/** Book searches go to the stores that actually sell books. */
+const BOOK_STORES = ["amazon", "flipkart", "crossword"];
 
 export function storeSearchHref(retailerId: string, query: string): string | null {
   const r = getRetailer(retailerId);
@@ -24,7 +27,7 @@ export function StoreSearchLinks({ query, className = "" }: { query: string; cla
         See live prices for <span className="text-ink font-semibold">“{q}”</span> at:
       </p>
       <ul className="flex flex-wrap gap-2">
-        {STORES.map((id) => {
+        {(queryCategories(q).has("book") ? BOOK_STORES : STORES).map((id) => {
           const r = getRetailer(id);
           const href = storeSearchHref(id, q);
           if (!r || !href) return null;

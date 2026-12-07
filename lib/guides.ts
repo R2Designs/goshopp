@@ -403,6 +403,51 @@ export const GUIDES: Guide[] = [
     ],
     popular: ["espresso machine", "french press", "drip coffee maker", "coffee grinder"],
   },
+  {
+    slug: "books",
+    category: "book",
+    name: "Books",
+    query: "books",
+    title: "Thriller books like The Locked Door: where to buy",
+    description:
+      "Psychological thrillers like Freida McFadden's The Locked Door and The Housemaid, The Silent Patient and Gone Girl, across Amazon, Flipkart and Crossword.",
+    intro:
+      "Loved the twists in Freida McFadden's The Locked Door? Here it is with more of her books and other page-turning psychological thrillers, from Crossword, Amazon and Flipkart side by side, plus a few tips on getting the right edition at the best price.",
+    lookFor: [
+      {
+        title: "Indian editions",
+        body: "Many bestsellers have an Indian paperback (Penguin, HarperCollins India, Pan Macmillan India) that costs far less than the imported edition. Check the publisher and the ISBN on the listing.",
+      },
+      {
+        title: "Paperback, hardcover or Kindle",
+        body: "Paperbacks are the cheapest print copy. Hardcovers last longer and make better gifts. Kindle editions are often cheaper still and arrive instantly.",
+      },
+      {
+        title: "Sold by",
+        body: "Buy from the store itself or a well-rated seller. Very cheap copies of a new bestseller from unknown sellers can be pirated prints with blurry text and loose pages.",
+      },
+      {
+        title: "Series order",
+        body: "The Housemaid books are a series: The Housemaid, then The Housemaid's Secret, then The Housemaid Is Watching. Most of McFadden's other thrillers, like The Locked Door and Never Lie, stand alone.",
+      },
+    ],
+    priceBands: {
+      budget: "roughly ₹200 to ₹350 for an Indian paperback of a recent thriller",
+      everyday: "roughly ₹300 to ₹500 at the bookstore's cover price",
+      premium: "₹600 and up for hardcovers, imported editions and box sets",
+    },
+    faqs: [
+      {
+        q: "What should I read after The Locked Door?",
+        a: "If you want more Freida McFadden, try The Housemaid or Never Lie. For the same twisty feel from other writers, The Silent Patient, Behind Closed Doors and Verity are popular next reads.",
+      },
+      {
+        q: "Are the cheapest copies on marketplaces genuine?",
+        a: "Usually, but not always. Look for the publisher's name, a clear ISBN and seller ratings, and avoid listings with stock photos and prices far below everyone else.",
+      },
+    ],
+    popular: ["freida mcfadden books", "the housemaid", "psychological thriller books", "the silent patient"],
+  },
 ];
 
 export function getGuide(slug: string): Guide | undefined {

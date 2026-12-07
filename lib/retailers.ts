@@ -9,7 +9,8 @@ export type Category =
   | "headphones"
   | "linen-shirt"
   | "handbag"
-  | "coffee-maker";
+  | "coffee-maker"
+  | "book";
 
 export interface Retailer {
   id: string;
@@ -142,6 +143,17 @@ export const RETAILERS: Retailer[] = [
     brandColor: "#0058A3",
     // Affiliate: IKEA India is available through EarnKaro (no product API/feed yet).
     searchUrl: (q) => `https://www.ikea.com/in/en/search/?q=${enc(q)}`,
+  },
+  {
+    id: "crossword",
+    name: "Crossword",
+    tier: "everyday",
+    homepage: "https://www.crossword.in",
+    domains: ["crossword.in"],
+    monogram: "Cw",
+    brandColor: "#E21F26",
+    // India's bookstore chain; used for the Books category.
+    searchUrl: (q) => `https://www.crossword.in/search?q=${enc(q)}`,
   },
 
   {

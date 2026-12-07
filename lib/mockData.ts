@@ -194,6 +194,35 @@ const SEED: Record<Category, Row[]> = {
     ["Philips 3200 LatteGo Fully Automatic Espresso Machine", "Philips", 59990, 0, "amazon-luxury", 0.9],
     ["Nespresso Vertuo Next Coffee Machine", "Nespresso", 14990, 0, "amazon-luxury", 0.84],
   ],
+  // Books: brand is the author. Twisty psychological thrillers in the vein of
+  // The Locked Door (Freida McFadden), which links straight to its Amazon page.
+  book: [
+    ["The Locked Door", "Freida McFadden", 249, 399, "amazon", 0.97],
+    ["The Housemaid", "Freida McFadden", 279, 399, "crossword|amazon", 0.95],
+    ["The Housemaid's Secret", "Freida McFadden", 289, 399, "amazon|flipkart", 0.9],
+    ["The Housemaid Is Watching", "Freida McFadden", 299, 399, "crossword", 0.88],
+    ["Never Lie", "Freida McFadden", 269, 399, "flipkart|amazon", 0.86],
+    ["The Inmate", "Freida McFadden", 279, 399, "crossword", 0.84],
+    ["The Coworker", "Freida McFadden", 289, 399, "amazon", 0.83],
+    ["The Teacher", "Freida McFadden", 299, 399, "crossword|flipkart", 0.85],
+    ["The Boyfriend", "Freida McFadden", 349, 499, "amazon", 0.84],
+    ["Ward D", "Freida McFadden", 279, 399, "flipkart", 0.8],
+    ["The Silent Patient", "Alex Michaelides", 299, 499, "crossword|amazon", 0.93],
+    ["Behind Closed Doors", "B. A. Paris", 299, 399, "crossword", 0.88],
+    ["Verity", "Colleen Hoover", 329, 499, "amazon|flipkart", 0.9],
+    ["Gone Girl", "Gillian Flynn", 349, 499, "crossword", 0.9],
+    ["The Girl on the Train", "Paula Hawkins", 299, 399, "flipkart", 0.82],
+    ["The Woman in the Window", "A. J. Finn", 349, 499, "amazon", 0.8],
+    ["The Perfect Marriage", "Jeneva Rose", 299, 399, "crossword|amazon", 0.82],
+    ["The Family Upstairs", "Lisa Jewell", 349, 499, "crossword", 0.84],
+    ["The Guest List", "Lucy Foley", 329, 499, "flipkart", 0.8],
+    ["The Wife Between Us", "Greer Hendricks & Sarah Pekkanen", 349, 499, "amazon", 0.78],
+  ],
+};
+
+/** Exact product pages for rows that should skip the store search (key: "retailerId|title"). */
+const DIRECT_URLS: Record<string, string> = {
+  "amazon|The Locked Door": "https://www.amazon.in/dp/0143461168",
 };
 
 /** Small deterministic hash so the dataset is identical on every run. */
@@ -229,6 +258,7 @@ const PHOTOS: Record<Category, number> = {
   "linen-shirt": 13,
   handbag: 14,
   "coffee-maker": 17,
+  book: 0, // books use their own cover per title (public/products/books, see scripts/book-covers.py)
 };
 
 /** Round to a retail-looking price ending in 9 (e.g. 2,537 → 2,539). */
@@ -254,8 +284,14 @@ function build(): Product[] {
           mrp: mrp > p ? mrp : undefined,
           currency: "INR",
           // Real CC0 category photos (public/products); the same product keeps one photo at every store.
-          imageUrl: `/products/${category}-${row % PHOTOS[category]}.jpg`,
-          productUrl: retailer.searchUrl(title),
+          imageUrl:
+            category === "book"
+              ? `/products/books/${slugify(title)}.jpg`
+              : `/products/${category}-${row % PHOTOS[category]}.jpg`,
+          productUrl:
+            DIRECT_URLS[`${retailerId}|${title}`] ??
+            // Book titles are often shared, so search for the author too.
+            retailer.searchUrl(category === "book" ? `${title} ${brand}` : title),
           retailerId,
           tier: retailer.tier,
           category,
@@ -268,7 +304,7 @@ function build(): Product[] {
   return out;
 }
 
-/** The full mock catalogue (~150 listings across 13 stores). */
+/** The full mock catalogue (~180 listings across 15 stores). */
 export const MOCK_PRODUCTS: Product[] = build();
 
 const byId = new Map(MOCK_PRODUCTS.map((p) => [p.id, p]));

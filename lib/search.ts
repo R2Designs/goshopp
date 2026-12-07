@@ -1,5 +1,7 @@
 import { LRUCache, singleton } from "./cache";
+import { findGiftOccasion, giftsForOccasion } from "./giftOccasions";
 import { normalize } from "./matching";
+import { MOCK_PRODUCTS } from "./mockData";
 import { rememberProducts } from "./productStore";
 import { enabledProviders } from "./providers";
 import { dedupe } from "./ranking";
@@ -72,6 +74,14 @@ export async function searchProducts(
   const key = `${normalize(query)}|${pincode ?? ""}`;
   const cached = cache.get(key);
   if (cached) return cached;
+
+  const occasion = findGiftOccasion(query);
+  if (occasion) {
+    const products = dedupe(sanitize(giftsForOccasion(occasion, MOCK_PRODUCTS)));
+    cache.set(key, products);
+    rememberProducts(products);
+    return products;
+  }
 
   const providers = enabledProviders();
   const settled = await Promise.allSettled(providers.map((p) => runProvider(p, query, pincode, signal)));

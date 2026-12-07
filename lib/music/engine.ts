@@ -5,6 +5,8 @@
  * Both expose the same small interface.
  */
 
+import trackManifest from "../../public/audio/tracks.json";
+
 export interface Track {
   title: string;
   artist: string;
@@ -16,10 +18,11 @@ export interface MusicEngine {
   /** Start or resume playback (call from a user gesture where possible). */
   play(): Promise<void>;
   pause(): void;
+  isPlaying(): boolean;
   /** 0–1, already including the user's mute state. */
   setVolume(v: number): void;
   title(): string;
-  /** Called when the title changes (next track). */
+  /** Called when the title or audio context state changes. */
   onChange(cb: () => void): void;
   dispose(): void;
 }
@@ -52,6 +55,10 @@ class TrackEngine implements MusicEngine {
   title() {
     const t = this.tracks[this.index];
     return `${t.title} · ${t.artist}`;
+  }
+
+  isPlaying() {
+    return this.playing && !this.current.paused;
   }
 
   onChange(cb: () => void) {
@@ -123,20 +130,34 @@ class TrackEngine implements MusicEngine {
 
 class LofiEngine implements MusicEngine {
   private ready: Promise<void> | null = null;
+  private context: AudioContext | null = null;
+  private toneContext: import("tone").Context | null = null;
+  private transport: ReturnType<typeof import("tone").getTransport> | null = null;
   private master: import("tone").Gain | null = null;
   private volume = 0.8;
   private wantPlaying = false;
+  private listeners: (() => void)[] = [];
   private disposers: (() => void)[] = [];
+
+  private notify = () => this.listeners.forEach((listener) => listener());
 
   title() {
     return "Café lo-fi · generated";
   }
 
-  onChange() {}
+  isPlaying() {
+    return this.wantPlaying && this.master !== null && this.context?.state === "running";
+  }
 
-  private async build() {
+  onChange(cb: () => void) {
+    this.listeners.push(cb);
+  }
+
+  private async build(context: AudioContext) {
     const Tone = await import("tone");
-    await Tone.start();
+    if (this.context !== context) return;
+    this.toneContext = new Tone.Context(context);
+    Tone.setContext(this.toneContext);
     const transport = Tone.getTransport();
     transport.bpm.value = 72;
     transport.swing = 0.28;
@@ -146,6 +167,10 @@ class LofiEngine implements MusicEngine {
     const lowpass = new Tone.Filter({ frequency: 1500, type: "lowpass", rolloff: -24 }).connect(master);
     const reverb = new Tone.Reverb({ decay: 3.8, wet: 0.28 }).connect(lowpass);
     await reverb.ready;
+    if (this.context !== context) {
+      [reverb, lowpass, master].forEach((node) => node.dispose());
+      return;
+    }
 
     // Soft electric piano: a gentle FM patch with slow release.
     const keys = new Tone.PolySynth(Tone.FMSynth, {
@@ -229,8 +254,8 @@ class LofiEngine implements MusicEngine {
     kicks.start(0);
     pops.start(0);
     crackleBed.start();
-    transport.start("+0.05");
 
+    this.transport = transport;
     this.master = master;
     this.disposers.push(() => {
       transport.stop();
@@ -258,12 +283,28 @@ class LofiEngine implements MusicEngine {
 
   async play() {
     this.wantPlaying = true;
-    this.ready ??= this.build();
+    if (!this.context) {
+      const Audio =
+        window.AudioContext ??
+        (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!Audio) throw new Error("Web Audio is unavailable");
+      this.context = new Audio();
+      this.context.addEventListener("statechange", this.notify);
+    }
+
+    const context = this.context;
+    // Safari requires resume() in the trusted tap or key event, before any import or other await.
+    if (context.state !== "running") await context.resume();
+    if (this.context !== context || !this.wantPlaying) return;
+    this.ready ??= this.build(context).catch((err: unknown) => {
+      if (this.context === context) this.dispose();
+      throw err;
+    });
     await this.ready;
-    const Tone = await import("tone");
-    if (Tone.getContext().state !== "running") await Tone.start();
-    Tone.getTransport().start();
+    if (this.context !== context || !this.wantPlaying || context.state !== "running") return;
+    this.transport?.start();
     this.master?.gain.rampTo(LOFI_MASTER * this.volume, FADE_MS / 1000);
+    this.notify();
   }
 
   pause() {
@@ -271,32 +312,37 @@ class LofiEngine implements MusicEngine {
     this.wantPlaying = false;
     if (!master) return;
     master.gain.rampTo(0, 0.6);
-    setTimeout(async () => {
-      if (!this.wantPlaying) (await import("tone")).getTransport().pause();
+    const transport = this.transport;
+    setTimeout(() => {
+      if (!this.wantPlaying && this.transport === transport) transport?.pause();
     }, 700);
   }
 
   setVolume(v: number) {
     this.volume = v;
-    this.master?.gain.rampTo(LOFI_MASTER * v, 0.25);
+    if (this.wantPlaying) this.master?.gain.rampTo(LOFI_MASTER * v, 0.25);
   }
 
   dispose() {
+    this.wantPlaying = false;
+    this.context?.removeEventListener("statechange", this.notify);
     this.disposers.forEach((d) => d());
+    if (this.toneContext) this.toneContext.dispose();
+    else void this.context?.close().catch(() => undefined);
+    this.context = null;
+    this.toneContext = null;
+    this.master = null;
+    this.transport = null;
+    this.ready = null;
+    this.disposers = [];
   }
 }
 
 /** Use licensed tracks when the manifest lists any, otherwise the generated loop. */
-export async function createEngine(): Promise<MusicEngine> {
-  try {
-    const res = await fetch("/audio/tracks.json", { cache: "no-cache" });
-    const list = (await res.json()) as unknown;
-    const tracks = Array.isArray(list)
-      ? (list as Track[]).filter((t) => t && typeof t.src === "string" && typeof t.title === "string")
-      : [];
-    if (tracks.length) return new TrackEngine(tracks);
-  } catch {
-    /* fall through to the generated loop */
-  }
-  return new LofiEngine();
+export function createEngine(): MusicEngine {
+  const list: unknown = trackManifest;
+  const tracks = Array.isArray(list)
+    ? (list as Track[]).filter((t) => t && typeof t.src === "string" && typeof t.title === "string")
+    : [];
+  return tracks.length ? new TrackEngine(tracks) : new LofiEngine();
 }

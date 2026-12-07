@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { MusicEngine } from "@/lib/music/engine";
+import { createEngine, type MusicEngine } from "@/lib/music/engine";
 import { readJSON, writeJSON } from "@/lib/storage";
 
 type Prefs = {
@@ -31,23 +31,22 @@ function loadPrefs(): Prefs {
  */
 export function MusicPlayer() {
   const engineRef = useRef<MusicEngine | null>(null);
-  const loadingRef = useRef<Promise<MusicEngine> | null>(null);
   const [prefs, setPrefs] = useState<Prefs>(DEFAULT_PREFS);
   const [hydrated, setHydrated] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [title, setTitle] = useState("Café lo-fi");
   const [expanded, setExpanded] = useState(false);
 
-  const getEngine = useCallback(async () => {
+  const getEngine = useCallback(() => {
     if (engineRef.current) return engineRef.current;
-    loadingRef.current ??= import("@/lib/music/engine").then(async ({ createEngine }) => {
-      const e = await createEngine();
-      e.onChange(() => setTitle(e.title()));
+    const e = createEngine();
+    e.onChange(() => {
       setTitle(e.title());
-      engineRef.current = e;
-      return e;
+      setPlaying(e.isPlaying());
     });
-    return loadingRef.current;
+    setTitle(e.title());
+    engineRef.current = e;
+    return e;
   }, []);
 
   const savePrefs = useCallback((next: Prefs) => {
@@ -58,10 +57,10 @@ export function MusicPlayer() {
   const play = useCallback(
     async (p: Prefs) => {
       try {
-        const e = await getEngine();
+        const e = getEngine();
         e.setVolume(p.muted ? 0 : p.volume);
         await e.play();
-        setPlaying(true);
+        setPlaying(e.isPlaying());
       } catch (err) {
         console.warn("[goshopp] music could not start", err);
       }
@@ -84,14 +83,19 @@ export function MusicPlayer() {
     if (!hydrated || prefs.on === false || prefs.muted) return;
     let fired = false;
     const start = (ev: Event) => {
-      if (fired) return;
+      if (fired || !ev.isTrusted) return;
       // Ignore interactions with the player itself; its buttons handle those.
       if ((ev.target as HTMLElement | null)?.closest?.("[data-music-player]")) return;
+      if (
+        ev instanceof KeyboardEvent &&
+        (ev.repeat || ["Alt", "Control", "Meta", "Shift", "Escape"].includes(ev.key))
+      )
+        return;
       fired = true;
       cleanup();
       void play(prefs);
     };
-    const events = ["pointerup", "keydown", "touchend"] as const;
+    const events = ["click", "keydown"] as const;
     const cleanup = () => events.forEach((e) => window.removeEventListener(e, start, true));
     events.forEach((e) => window.addEventListener(e, start, { capture: true }));
     return cleanup;
@@ -111,7 +115,8 @@ export function MusicPlayer() {
   useEffect(() => () => engineRef.current?.dispose(), []);
 
   const togglePlay = async () => {
-    if (playing) {
+    if (window.matchMedia("(hover: none)").matches) setExpanded(true);
+    if (engineRef.current?.isPlaying()) {
       engineRef.current?.pause();
       setPlaying(false);
       savePrefs({ ...prefs, on: false });
@@ -139,7 +144,7 @@ export function MusicPlayer() {
   return (
     <div
       data-music-player
-      className="fixed right-4 bottom-4 z-50 flex flex-col items-end gap-2 sm:right-5 sm:bottom-5"
+      className="fixed right-4 bottom-4 z-50 flex items-center gap-2 sm:right-5 sm:bottom-5 sm:flex-col sm:items-end"
       onMouseEnter={() => setExpanded(true)}
       onMouseLeave={() => setExpanded(false)}
       onFocus={() => setExpanded(true)}
@@ -155,7 +160,7 @@ export function MusicPlayer() {
             initial={{ opacity: 0, y: 6 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: 6 }}
-            className="goshopp-gradient text-ink rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-md"
+            className="goshopp-gradient text-ink hidden rounded-full px-3.5 py-1.5 text-xs font-semibold shadow-md min-[360px]:block"
           >
             ♪ Tap for ambience
           </motion.button>

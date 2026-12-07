@@ -11,16 +11,10 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState } from "react";
+import { GIFT_OCCASIONS, findGiftOccasion } from "@/lib/giftOccasions";
 import { queryCategories } from "@/lib/matching";
 import type { Pick } from "@/lib/personalize";
-import {
-  clearRecentSearches,
-  clearTaste,
-  getClicks,
-  recordSearch,
-  useRecentSearches,
-  useTasteQuery,
-} from "@/lib/taste";
+import { clearTaste, getClicks, recordSearch, useTasteQuery } from "@/lib/taste";
 import { getLocalWishlist } from "@/lib/wishlist";
 import { isMode, type Mode, type Product } from "@/lib/types";
 import { AccountButton } from "./AccountButton";
@@ -34,6 +28,7 @@ import { SearchBar } from "./SearchBar";
 import { SkeletonGrid } from "./SkeletonGrid";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
+const OccasionLink = motion.create(Link);
 
 export function searchHref(q: string) {
   return `/search?q=${encodeURIComponent(q)}`;
@@ -219,7 +214,6 @@ function PicksShelf() {
 function Landing() {
   const router = useRouter();
   const present = useIsPresent();
-  const recent = useRecentSearches();
   // New searches open on the tab that suits this visitor's taste profile.
   const go = (q: string) => {
     toTop();
@@ -249,7 +243,7 @@ function Landing() {
 
       <main id="main" className="mx-auto w-full max-w-[1760px] flex-1 px-4 sm:px-6 lg:px-10">
         {/* Hero */}
-        <section className="relative isolate z-10 mt-4 rounded-[32px] px-4 pt-14 pb-12 text-center sm:mt-6 sm:pt-20 sm:pb-16">
+        <section className="relative isolate z-10 mt-4 rounded-[32px] px-4 pt-8 pb-12 text-center sm:mt-6 sm:pt-20 sm:pb-16">
           {/* Backdrop lives in its own clipped layer so the search suggestions can overflow the hero. */}
           <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[32px]">
             <motion.div
@@ -315,55 +309,45 @@ function Landing() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.6, duration: 0.6, ease: EASE }}
-            className="text-ink/75 mx-auto mt-5 max-w-xl text-base sm:text-lg"
+            className="text-ink/75 mx-auto mt-4 max-w-xl text-base sm:mt-5 sm:text-lg"
           >
             One search across India’s favourite stores, from luxury boutiques to 10-minute delivery.
           </motion.p>
 
           <motion.div
-            className="relative z-30 mt-9 flex justify-center"
+            className="relative z-30 mt-6 flex justify-center sm:mt-9"
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ delay: 0.7, type: "spring", stiffness: 200, damping: 22 }}
           >
             <SearchBar variant="hero" onSubmit={go} />
           </motion.div>
-          <div className="mt-4 flex justify-center md:hidden">
+          <div className="mt-3 flex justify-center sm:mt-4 md:hidden">
             <PincodeChip />
           </div>
 
-          <AnimatePresence>
-            {recent.length > 0 && (
-              <motion.div
-                {...leave}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.9, duration: 0.5 }}
-                className="mt-6 flex flex-wrap items-center justify-center gap-2"
+          <motion.nav
+            aria-label="Shop gifts by occasion"
+            {...leave}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.9, duration: 0.5 }}
+            className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-6"
+          >
+            <span className="text-ink/70 text-sm font-semibold">Occasions</span>
+            {GIFT_OCCASIONS.map((occasion) => (
+              <OccasionLink
+                key={occasion.label}
+                href={searchHref(occasion.query)}
+                onNavigate={toTop}
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.95 }}
+                className="scroll-mb-16 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-medium shadow-sm backdrop-blur"
               >
-                <span className="text-ink/70 text-sm font-semibold">Recent:</span>
-                {recent.slice(0, 6).map((s) => (
-                  <motion.button
-                    key={s}
-                    type="button"
-                    onClick={() => go(s)}
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-medium shadow-sm backdrop-blur"
-                  >
-                    {s}
-                  </motion.button>
-                ))}
-                <button
-                  type="button"
-                  onClick={clearRecentSearches}
-                  className="text-ink/70 rounded-full px-2 text-xs font-semibold underline underline-offset-2"
-                >
-                  Clear
-                </button>
-              </motion.div>
-            )}
-          </AnimatePresence>
+                {occasion.label}
+              </OccasionLink>
+            ))}
+          </motion.nav>
         </section>
 
         <motion.div {...leave} className="mt-8">
@@ -391,7 +375,8 @@ function ResultsView() {
   const modeParam = params.get("mode");
   const mode: Mode = isMode(modeParam) ? modeParam : "all";
   const present = useIsPresent();
-  const activeCategory = [...queryCategories(q)][0] ?? null;
+  const occasion = findGiftOccasion(q);
+  const activeCategory = occasion ? null : ([...queryCategories(q)][0] ?? null);
   const newSearch = (nq: string) => {
     toTop();
     router.push(searchHref(nq));
@@ -434,7 +419,9 @@ function ResultsView() {
           transition={{ delay: 0.2, duration: 0.45, ease: EASE }}
           className="mb-8 flex flex-wrap items-center justify-between gap-3"
         >
-          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">Results for “{q}”</h1>
+          <h1 className="text-xl font-bold tracking-tight sm:text-2xl">
+            {occasion?.query ?? `Results for “${q}”`}
+          </h1>
           <div className="md:hidden">
             <PincodeChip />
           </div>

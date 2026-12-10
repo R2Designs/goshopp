@@ -8,8 +8,12 @@ const site = SITE_URL;
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${site}/`, changeFrequency: "daily", priority: 1 },
-    { url: `${site}/gifts` },
-    ...GIFT_OCCASIONS.map(({ slug }) => ({ url: `${site}/gifts/${slug}` })),
+    { url: `${site}/gifts`, changeFrequency: "weekly", priority: 0.9 },
+    ...GIFT_OCCASIONS.map(({ slug }) => ({
+      url: `${site}/gifts/${slug}`,
+      changeFrequency: "weekly" as const,
+      priority: 0.9,
+    })),
     { url: `${site}/best`, changeFrequency: "weekly", priority: 0.8 },
     ...GUIDES.map((g) => ({
       url: `${site}/best/${g.slug}`,

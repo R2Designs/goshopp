@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { JsonLd } from "@/components/JsonLd";
 import { SITE_URL } from "@/lib/site";
 
-const TITLE = "goshopp | Luxury Gifts & Premium Shopping in India";
+const TITLE = "goshopp | Curated Gift Ideas & Luxury Gifts in India";
 const DESCRIPTION =
-  "Discover high-end gifts for weddings, housewarmings, birthdays and anniversaries in India. Browse curated picks by occasion and compare products across Indian stores.";
+  "Curated gift ideas for weddings, housewarmings, birthdays, anniversaries and Diwali in India. Browse thoughtful picks by occasion and budget, and compare products across Indian stores.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -42,6 +42,7 @@ export default function Home() {
             logo: `${SITE_URL}/apple-icon`,
             description: DESCRIPTION,
             areaServed: { "@type": "Country", name: "India" },
+            knowsAbout: ["Gift ideas", "Luxury gifts", "Wedding gifts", "Housewarming gifts", "Diwali gifts"],
           },
         ],
       }}

@@ -1,3 +1,4 @@
+import { GIFT_GUIDES, GIFT_HUB_FAQS, type GiftGuide } from "./giftGuides";
 import { GUIDES, type Guide } from "./guides";
 import { RETAILERS } from "./retailers";
 import { SITE_URL } from "./site";
@@ -18,11 +19,12 @@ function storesByTier(): string {
     .join("\n");
 }
 
-const SUMMARY = `goshopp (${SITE_URL}) is a free product search and comparison site for shoppers in India. One search shows products from many Indian online stores side by side, grouped into luxury, everyday and budget picks, with prices in rupees (INR). Clicking a product opens it on the store's own website, where the purchase happens. goshopp never handles checkout or payments.`;
+const SUMMARY = `goshopp (${SITE_URL}) is a one-stop place to find curated gift ideas and compare products in India. It has gift guides for weddings, housewarmings, birthdays, anniversaries and Diwali, each with hand-picked ideas, budget tips and picks from premium Indian stores. One search shows products from many Indian online stores side by side, grouped into luxury, everyday and budget picks, with prices in rupees (INR). Clicking a product opens it on the store's own website, where the purchase happens. goshopp never handles checkout or payments.`;
 
 const FACTS = `## Key facts
 
 - Audience: shoppers in India; prices are in Indian rupees (₹, INR).
+- Gift ideas: curated by occasion at ${SITE_URL}/gifts, with ideas under ₹5,000, ₹5,000 to ₹15,000 and ₹15,000 and up.
 - What it does: searches many Indian stores at once and shows luxury, everyday and budget options side by side.
 - Search URL pattern: ${SITE_URL}/search?q=<what you want>, for example ${SITE_URL}/search?q=electric%20kettle
 - Prices: taken from stores' official APIs and affiliate product feeds and refreshed often. The store's own page is always the final word on price and stock.
@@ -32,6 +34,10 @@ const FACTS = `## Key facts
 ## Stores compared
 
 ${storesByTier()}`;
+
+function giftLink(g: GiftGuide): string {
+  return `- [${g.title}](${SITE_URL}${g.path}): ${g.description}`;
+}
 
 function guideLink(g: Guide): string {
   return `- [Best ${g.name.toLowerCase()} in India](${SITE_URL}/best/${g.slug}): ${g.description}`;
@@ -43,6 +49,13 @@ export function llmsTxt(): string {
 > ${SUMMARY}
 
 ${FACTS}
+
+## Gift ideas by occasion
+
+Curated gift guides written for India. Each lists named gift ideas, what to spend, how to choose and common questions, with live picks from premium stores.
+
+- [All gift ideas](${SITE_URL}/gifts)
+${GIFT_GUIDES.map(giftLink).join("\n")}
 
 ## Shopping guides
 
@@ -58,7 +71,7 @@ ${GUIDES.map(guideLink).join("\n")}
 
 ## Optional
 
-- [Full text of every guide](${SITE_URL}/llms-full.txt): all buying advice, price ranges and FAQs in one markdown file
+- [Full text of every guide](${SITE_URL}/llms-full.txt): every gift guide and buying guide, with ideas, price ranges and FAQs, in one markdown file
 `;
 }
 
@@ -92,12 +105,48 @@ Search goshopp for current listings: ${SITE_URL}/search?q=${encodeURIComponent(g
 `;
 }
 
+function giftMarkdown(g: GiftGuide): string {
+  return `## ${g.title}
+
+Source: ${SITE_URL}${g.path}
+
+${g.intro}
+
+### Gift ideas
+
+${g.ideas.map((idea, i) => `${i + 1}. **${idea.name}.** ${idea.why}`).join("\n")}
+
+### Gift ideas by budget
+
+- Under ₹5,000: ${g.budgets.under5k}
+- ₹5,000 to ₹15,000: ${g.budgets.mid}
+- ₹15,000 and up: ${g.budgets.premium}
+
+### How to choose
+
+${g.advice}
+
+### Questions people ask
+
+${g.faqs.map((f) => `**${f.q}**\n\n${f.a}`).join("\n\n")}
+`;
+}
+
 export function llmsFullTxt(): string {
-  return `# goshopp: full guide text
+  return `# goshopp: gift ideas and shopping guides, full text
 
 > ${SUMMARY}
 
 ${FACTS}
+
+# Gift ideas
+
+Source: ${SITE_URL}/gifts
+
+${GIFT_HUB_FAQS.map((f) => `**${f.q}**\n\n${f.a}`).join("\n\n")}
+
+${GIFT_GUIDES.map(giftMarkdown).join("\n")}
+# Shopping guides
 
 ${GUIDES.map(guideMarkdown).join("\n")}`;
 }

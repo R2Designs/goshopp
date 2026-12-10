@@ -3,8 +3,8 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
+import { canResizeImage } from "@/lib/imageLoader";
 import { getRetailer } from "@/lib/retailers";
-import { isAmazonImage } from "@/lib/imageHosts";
 import { hidesPrice } from "@/lib/sampleListing";
 import { recordClick } from "@/lib/taste";
 import type { Product } from "@/lib/types";
@@ -56,6 +56,29 @@ function HeartBurst() {
   );
 }
 
+/** Shown in place of a missing or broken product photo: a calm tile, never raw alt text. */
+function ImageFallback({ title, store }: { title: string; store?: string }) {
+  return (
+    <div className="text-muted-ink absolute inset-0 flex flex-col items-center justify-center gap-2 p-6 text-center">
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        className="h-9 w-9 opacity-50"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.5}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <path d="M6 7h12l1 13H5z" />
+        <path d="M9 10V6a3 3 0 0 1 6 0v4" />
+      </svg>
+      {store && <span className="text-xs font-semibold tracking-wide uppercase opacity-70">{store}</span>}
+      <span className="sr-only">{title}</span>
+    </div>
+  );
+}
+
 /**
  * Listing card: square photo with a heart and badges, then name, store,
  * rating and price. The whole card is one link through /go.
@@ -75,6 +98,9 @@ export function ProductCard({
   const retailer = getRetailer(p.retailerId);
   const store = retailer?.name ?? "the store";
   const [burst, setBurst] = useState(0);
+  // The image URL that failed to load, so a broken photo shows a tidy tile instead of alt text.
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = !!p.imageUrl && failedSrc !== p.imageUrl;
   // Sample prices are made up, and Amazon prices may only be shown live from its API.
   const sample = hidesPrice(p);
   const discount = !sample && p.mrp && p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
@@ -113,18 +139,20 @@ export function ProductCard({
         className="block rounded-2xl"
       >
         <div className="bg-soft relative aspect-square overflow-hidden rounded-2xl">
-          {p.imageUrl ? (
+          {showImage ? (
             <Image
               src={p.imageUrl}
               alt={p.title}
               fill
               sizes="(min-width: 1536px) 16vw, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
               priority={priority}
-              unoptimized={isAmazonImage(p.imageUrl)}
+              // CDNs we can't resize serve one web-sized file, so skip the srcset.
+              unoptimized={!canResizeImage(p.imageUrl)}
+              onError={() => setFailedSrc(p.imageUrl)}
               className={`${p.category === "book" ? "object-contain p-[9%] drop-shadow-lg" : "object-cover"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]`}
             />
           ) : (
-            <span className="sr-only">{p.title}</span>
+            <ImageFallback title={p.title} store={retailer?.name} />
           )}
           {/* soft sheen that sweeps across on hover */}
           <span

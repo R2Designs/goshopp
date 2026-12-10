@@ -144,16 +144,32 @@ export function queryCategories(q: string): Set<Category> {
   return hits;
 }
 
+/** Same word, ignoring a plural ending ("lamps" → "lamp"). */
+function pluralEq(a: string, b: string): boolean {
+  return a === b || a.replace(/e?s$/, "") === b.replace(/e?s$/, "");
+}
+
+const isExactOnly = (w: string) => EXACT_ONLY.has(w) || EXACT_ONLY.has(w.replace(/e?s$/, ""));
+
 /**
  * Relevance of `p` for the query: 0 means no match.
  * A category hit scores 1; each query word found in the title or brand adds 0.5.
+ *
+ * Typo tolerance only applies inside the category the query names. When the
+ * query points at a category, products from other categories need the words
+ * spelled out, so "books" doesn't pull in Brooks Brothers shirts and "book"
+ * doesn't pull in "Multi Cook" kettles. Words in EXACT_ONLY never fuzzy-match
+ * either way, so searching "brooks" doesn't return every box set of "books".
  */
 export function relevance(p: Product, q: string, cats = queryCategories(q)): number {
   const qt = tokens(q);
   if (qt.length === 0) return 0;
   const words = tokens(`${p.title} ${p.brand ?? ""}`);
-  const wordHits = qt.filter((t) => words.some((w) => fuzzyEq(t, w))).length;
   const catHit = p.category && cats.has(p.category as Category) ? 1 : 0;
+  const strict = cats.size > 0 && !catHit;
+  const match = (t: string, w: string) =>
+    strict || isExactOnly(t) || isExactOnly(w) ? pluralEq(t, w) : fuzzyEq(t, w);
+  const wordHits = qt.filter((t) => words.some((w) => match(t, w))).length;
   if (!catHit && wordHits < qt.length) return 0; // no category → every word must match
   return catHit + wordHits * 0.5;
 }

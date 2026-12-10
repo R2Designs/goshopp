@@ -31,6 +31,13 @@ export interface Product {
    * every seed row that gets this flag to remove them for good.
    */
   placeholder?: boolean;
+  /**
+   * True only when the price was fetched live from the store's own API just now
+   * (e.g. the Amazon Creators API). Amazon's Associates rules allow showing an
+   * Amazon price only in that case, so Amazon listings without it show
+   * "Check price on Amazon" instead. Never stored in saved snapshots.
+   */
+  priceLive?: boolean;
 }
 
 export interface SearchOptions {

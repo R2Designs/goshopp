@@ -1,6 +1,7 @@
 import { renderAlertEmail, sendEmail, type DropItem } from "./email";
 import { lookupCurrent } from "./lookup";
 import { decide } from "./rules";
+import { isAmazonListing } from "../sampleListing";
 import type { AlertStore } from "./store";
 
 const MAX_ITEMS_PER_EMAIL = 20;
@@ -47,7 +48,8 @@ export async function runPriceCheck(
   let rearmed = 0;
   for (const watch of watches) {
     const p = current.get(watch.product.id);
-    if (!p) continue;
+    // Amazon's Associates rules don't allow its links or prices in emails, so Amazon items never alert.
+    if (!p || isAmazonListing(p)) continue;
     const d = decide(watch, p.price);
     if (d.kind === "rearm") {
       await store.rearm(watch.userId, watch.product.id);

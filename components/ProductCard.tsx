@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useState } from "react";
 import { canResizeImage } from "@/lib/imageLoader";
 import { getRetailer } from "@/lib/retailers";
-import { isSampleListing } from "@/lib/sampleListing";
+import { hidesPrice } from "@/lib/sampleListing";
 import { recordClick } from "@/lib/taste";
 import type { Product } from "@/lib/types";
 import { toggleSaved } from "@/lib/wishlist";
@@ -101,9 +101,10 @@ export function ProductCard({
   // The image URL that failed to load, so a broken photo shows a tidy tile instead of alt text.
   const [failedSrc, setFailedSrc] = useState<string | null>(null);
   const showImage = !!p.imageUrl && failedSrc !== p.imageUrl;
-  const sample = isSampleListing(p);
+  // Sample prices are made up, and Amazon prices may only be shown live from its API.
+  const sample = hidesPrice(p);
   const discount = !sample && p.mrp && p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
-  // Sample prices are made up, so never call one the lowest.
+  // Never call a hidden price the lowest.
   lowest = lowest && !sample;
   const pick = (p.curatedScore ?? 0) >= 0.88;
 

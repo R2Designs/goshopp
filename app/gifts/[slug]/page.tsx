@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { PageFrame } from "@/components/PageFrame";
 import { ProductGrid } from "@/components/ProductGrid";
 import { GIFT_GUIDES } from "@/lib/giftGuides";
-import { getGuidePicks } from "@/lib/guidePicks";
+import { getAmazonGiftPicks, getGuidePicks } from "@/lib/guidePicks";
 import { SITE_URL } from "@/lib/site";
 
 export const dynamicParams = false;
@@ -35,7 +35,10 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 
 export default async function GiftGuidePage(props: Props) {
   const guide = await getGiftGuide(props);
-  const sections = await getGuidePicks(guide.query);
+  const [sections, amazonPicks] = await Promise.all([
+    getGuidePicks(guide.query),
+    getAmazonGiftPicks(guide.query),
+  ]);
   const picks = sections.find((section) => section.id === "premium")?.products ?? [];
   const searchUrl = `/search?q=${encodeURIComponent(guide.query)}&mode=unique`;
 
@@ -73,6 +76,14 @@ export default async function GiftGuidePage(props: Props) {
             Premium picks
           </h2>
           <ProductGrid products={picks} query={guide.query} layoutScope={guide.slug} />
+        </section>
+      )}
+      {amazonPicks.length > 0 && (
+        <section className="mt-10" aria-labelledby="amazon-picks">
+          <h2 id="amazon-picks" className="mb-5 text-2xl font-bold">
+            Thoughtful finds on Amazon
+          </h2>
+          <ProductGrid products={amazonPicks} query={guide.query} layoutScope={`${guide.slug}-amazon`} />
         </section>
       )}
       <section className="mt-10 max-w-3xl">

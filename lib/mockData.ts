@@ -1,3 +1,4 @@
+import { AMAZON_GIFT_PICKS } from "./amazonGiftPicks";
 import { GIFT_CATALOG } from "./giftCatalog";
 import { HAND_PICKED } from "./handPicked";
 import { getRetailer } from "./retailers";
@@ -6,7 +7,8 @@ import type { Product } from "./types";
 /**
  * The built-in catalogue: real listings only, each with its exact product page,
  * the store's own photo and the price seen when it was captured.
- * - lib/giftCatalog.ts: the Luxury Gift Catalog across eight retailers.
+ * - lib/giftCatalog.ts: the Luxury Gift Catalog across eight retailers. Of its
+ *   Amazon.in rows, only the gift-worthy ones in lib/amazonGiftPicks.ts are listed.
  * - lib/handPicked.ts: products added by hand from affiliate stores.
  * There are no made-up sample products any more.
  */
@@ -56,6 +58,11 @@ function build(): Product[] {
   ] of GIFT_CATALOG) {
     const retailer = getRetailer(store);
     if (!retailer) throw new Error(`Unknown retailer in giftCatalog: ${store}`);
+    const amazon = store === "amazon" || store === "amazon-luxury";
+    if (amazon && !AMAZON_GIFT_PICKS.has(giftId)) continue;
+    // A higher position in the item's source list gets a higher curation score;
+    // the hand-picked Amazon gifts get at least 0.8 so they rank with the curated stores.
+    const sourceScore = Math.round(Math.max(0.1, 0.95 - position / 60) * 100) / 100;
     push({
       id: `${store}--${slugify(title).slice(0, 80).replace(/-$/, "")}-${giftId.toLowerCase()}`,
       title,
@@ -69,8 +76,7 @@ function build(): Product[] {
       tier: retailer.tier,
       category,
       ...(rating > 0 ? { rating } : {}),
-      // A higher position in the item's source list gets a higher curation score.
-      curatedScore: Math.round(Math.max(0.1, 0.95 - position / 60) * 100) / 100,
+      curatedScore: amazon ? Math.max(sourceScore, 0.8) : sourceScore,
     });
   }
 

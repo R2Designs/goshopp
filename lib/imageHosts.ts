@@ -29,6 +29,20 @@ export const RETAILER_IMAGE_HOSTS = [
   ...SAMPLE_IMAGE_HOSTS,
 ];
 
+/**
+ * Amazon's product photos. The Associates rules forbid storing or caching them,
+ * so these load straight from Amazon (next/image `unoptimized`) instead of going
+ * through the image optimizer, which caches.
+ */
+export function isAmazonImage(url: string): boolean {
+  try {
+    const host = new URL(url).hostname.toLowerCase();
+    return host === "m.media-amazon.com" || host.endsWith(".ssl-images-amazon.com");
+  } catch {
+    return false;
+  }
+}
+
 /** True for a same-origin path ("/products/x.jpg") or an https URL on an allowed image host. */
 export function isAllowedImageUrl(url: string): boolean {
   if (url.startsWith("/") && !url.startsWith("//") && !url.includes("\\")) return true;

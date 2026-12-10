@@ -4,7 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import { useState } from "react";
 import { getRetailer } from "@/lib/retailers";
-import { isSampleListing } from "@/lib/sampleListing";
+import { isAmazonImage } from "@/lib/imageHosts";
+import { hidesPrice } from "@/lib/sampleListing";
 import { recordClick } from "@/lib/taste";
 import type { Product } from "@/lib/types";
 import { toggleSaved } from "@/lib/wishlist";
@@ -74,9 +75,10 @@ export function ProductCard({
   const retailer = getRetailer(p.retailerId);
   const store = retailer?.name ?? "the store";
   const [burst, setBurst] = useState(0);
-  const sample = isSampleListing(p);
+  // Sample prices are made up, and Amazon prices may only be shown live from its API.
+  const sample = hidesPrice(p);
   const discount = !sample && p.mrp && p.mrp > p.price ? Math.round((1 - p.price / p.mrp) * 100) : 0;
-  // Sample prices are made up, so never call one the lowest.
+  // Never call a hidden price the lowest.
   lowest = lowest && !sample;
   const pick = (p.curatedScore ?? 0) >= 0.88;
 
@@ -118,6 +120,7 @@ export function ProductCard({
               fill
               sizes="(min-width: 1536px) 16vw, (min-width: 1280px) 20vw, (min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
               priority={priority}
+              unoptimized={isAmazonImage(p.imageUrl)}
               className={`${p.category === "book" ? "object-contain p-[9%] drop-shadow-lg" : "object-cover"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]`}
             />
           ) : (

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { HeartIcon, PageFrame } from "@/components/PageFrame";
 import { formatINR } from "@/components/PriceTag";
-import { isSampleListing } from "@/lib/sampleListing";
+import { hidesPrice } from "@/lib/sampleListing";
 import { ProductGrid } from "@/components/ProductGrid";
 import { savedToProduct } from "@/components/savedProduct";
 import { getShareStore } from "@/lib/share";
@@ -38,8 +38,8 @@ export default async function SharedWishlistPage({ params }: Props) {
   if (!share) notFound();
 
   const products = share.items.map(savedToProduct);
-  // Sample-catalogue prices are made up, so they don't count towards the total.
-  const priced = share.items.filter((i) => !isSampleListing(i));
+  // Hidden prices (sample catalogue, Amazon snapshots) don't count towards the total.
+  const priced = share.items.filter((i) => !hidesPrice(i));
   const total = priced.reduce((sum, i) => sum + i.price, 0);
   const updated = new Intl.DateTimeFormat("en-IN", {
     day: "numeric",

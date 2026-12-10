@@ -8,6 +8,7 @@ import { StoreSearchLinks } from "@/components/StoreSearchLinks";
 import { getGuide, GUIDES } from "@/lib/guides";
 import { getGuidePicks } from "@/lib/guidePicks";
 import { getRetailer } from "@/lib/retailers";
+import { hidesPrice } from "@/lib/sampleListing";
 import { SITE_URL } from "@/lib/site";
 
 // Pre-render every guide at build time and refresh the picks daily.
@@ -51,7 +52,8 @@ export default async function GuidePage({ params }: Props) {
   const others = GUIDES.filter((g) => g.slug !== guide.slug);
   const url = `${SITE_URL}/best/${guide.slug}`;
   // Only real store listings go into structured data; sample catalogue items are never described as offers.
-  const listed = sections.flatMap((s) => s.products).filter((p) => !p.placeholder);
+  // Amazon listings are left out unless their price came live from Amazon's API (Associates rules).
+  const listed = sections.flatMap((s) => s.products).filter((p) => !p.placeholder && !hidesPrice(p));
 
   return (
     <PageFrame>

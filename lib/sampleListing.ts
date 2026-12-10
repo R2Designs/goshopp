@@ -15,3 +15,21 @@ export function isSampleListing(p: { imageUrl: string }): boolean {
     return false;
   }
 }
+
+/** Amazon.in listings (including Amazon Luxury), which fall under the Associates Program rules. */
+export function isAmazonListing(p: { retailerId: string }): boolean {
+  return p.retailerId === "amazon" || p.retailerId === "amazon-luxury";
+}
+
+/**
+ * Whether the UI must not show this listing's price (or rating), and say
+ * "Check price on <store>" instead:
+ * - sample listings, whose prices are made up;
+ * - Amazon listings unless the price came live from the Creators API. The
+ *   Associates Program Operating Agreement only allows Amazon prices that
+ *   Amazon serves or that come from its API, so a price copied by hand (the
+ *   built-in catalogue) or saved earlier (wishlists) is never shown.
+ */
+export function hidesPrice(p: { imageUrl: string; retailerId: string; priceLive?: boolean }): boolean {
+  return isSampleListing(p) || (isAmazonListing(p) && !p.priceLive);
+}

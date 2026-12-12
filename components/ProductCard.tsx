@@ -139,7 +139,7 @@ export function ProductCard({
         }
         className="block rounded-[22px]"
       >
-        <div className="bg-soft relative aspect-square overflow-hidden rounded-[22px] ring-1 ring-black/[0.04] ring-inset">
+        <div className="bg-soft relative isolate aspect-square overflow-hidden rounded-[22px] ring-1 ring-black/[0.04] ring-inset">
           {showImage ? (
             <Image
               src={p.imageUrl}
@@ -150,7 +150,9 @@ export function ProductCard({
               // CDNs we can't resize serve one web-sized file, so skip the srcset.
               unoptimized={!canResizeImage(p.imageUrl)}
               onError={() => setFailedSrc(p.imageUrl)}
-              className={`${p.category === "book" ? "object-contain p-[9%] drop-shadow-lg" : "object-cover"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]`}
+              // Show the whole product, never a crop: contain it with breathing room,
+              // and multiply so a store's white photo background melts into the tile.
+              className={`${p.category === "book" ? "object-contain p-[9%] drop-shadow-lg" : "object-contain p-[7%] mix-blend-multiply"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]`}
             />
           ) : (
             <ImageFallback title={p.title} store={retailer?.name} />

@@ -213,7 +213,7 @@ export type GiftFinderResult = {
   storeQuery?: string;
 };
 
-const PER_SECTION = 12;
+const PER_SECTION = 10;
 const PICKS = 12;
 
 function pronoun(b: InterpretedBrief): string {

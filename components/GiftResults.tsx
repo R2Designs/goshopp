@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
@@ -18,8 +18,8 @@ type State = { key: string; data: GiftFinderResult | null; error: boolean };
 /**
  * Tailored gift ideas under the homepage gift finder, driven by the URL
  * (/?for=grandfather&occasion=housewarming&budget=5,000…).
- * A row of idea cards (Top picks + each suggested category, with why it
- * suits) switches the product grid below it.
+ * Every suggested category is its own open section (why it suits, then its
+ * products), with a row of jump links at the top. Nothing hides behind tabs.
  */
 export function GiftResults() {
   const params = useSearchParams();
@@ -27,12 +27,6 @@ export function GiftResults() {
   const key = briefToParams(brief).toString();
   const active = hasBrief(brief);
   const [state, setState] = useState<State>({ key: "", data: null, error: false });
-  const [tab, setTab] = useState<string>("picks");
-  const [lastKey, setLastKey] = useState(key);
-  if (key !== lastKey) {
-    setLastKey(key);
-    setTab("picks");
-  }
 
   useEffect(() => {
     if (!active) return;
@@ -51,12 +45,7 @@ export function GiftResults() {
 
   const loading = state.key !== key;
   const data = loading ? null : state.data;
-  const reasons = useReasons(data);
   if (!active) return null;
-  // One idea only (they named a category): no need for a separate "Top picks".
-  const single = data?.sections.length === 1;
-  const section = single ? data?.sections[0] : data?.sections.find((s) => s.category === tab);
-  const products = section ? section.products : (data?.picks ?? []);
 
   return (
     <motion.section
@@ -88,9 +77,9 @@ export function GiftResults() {
 
       {loading && (
         <>
-          <div className="no-scrollbar -mx-4 mb-8 flex gap-3 overflow-x-hidden px-4">
+          <div className="no-scrollbar -mx-4 mb-8 flex gap-2 overflow-x-hidden px-4">
             {Array.from({ length: 5 }, (_, i) => (
-              <div key={i} className="goshopp-shimmer h-[132px] w-[220px] shrink-0 rounded-[24px]" />
+              <div key={i} className="goshopp-shimmer h-10 w-32 shrink-0 rounded-full" />
             ))}
           </div>
           <SkeletonGrid count={10} heading={false} />
@@ -127,202 +116,130 @@ export function GiftResults() {
             </div>
           )}
 
-          {/* Idea cards: Top picks, then each suggested category. */}
-          <nav aria-label="Gift ideas" className="no-scrollbar -mx-4 mb-8 overflow-x-auto px-4 pt-1 pb-2">
-            <ul className="flex min-w-max gap-3">
-              {!single && (
-                <IdeaCard
-                  index={0}
-                  selected={tab === "picks"}
-                  onSelect={() => setTab("picks")}
-                  title="Top picks"
-                  reason="The best of every idea, in one place"
-                  count={data.picks.length}
-                  gradient
-                />
-              )}
-              {data.sections.map((s, i) => (
-                <IdeaCard
-                  key={s.category}
-                  index={i + 1}
-                  selected={single || tab === s.category}
-                  onSelect={() => setTab(s.category)}
-                  title={s.label}
-                  reason={s.reason}
-                  tags={s.because}
-                  count={s.total}
-                  tint={s.tint}
-                  icon={CATEGORY_ICONS[s.category]}
-                  overBudget={s.overBudget}
-                />
-              ))}
-            </ul>
-          </nav>
-
-          {section?.overBudget && (
-            <p className="bg-beurre/60 text-ink mb-6 rounded-2xl px-4 py-3 text-sm">
-              Nothing here fits the budget, so these are the most affordable {section.label.toLowerCase()} we
-              list.
-            </p>
+          {/* Jump links: every idea is on the page; these just scroll to it. */}
+          {data.sections.length > 1 && (
+            <nav
+              aria-label="Gift ideas on this page"
+              className="no-scrollbar -mx-4 mb-4 overflow-x-auto px-4 pb-1"
+            >
+              <ul className="flex min-w-max gap-2">
+                {data.sections.map((s, i) => (
+                  <motion.li
+                    key={s.category}
+                    initial={{ opacity: 0, y: 8 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.04 * i, duration: 0.35, ease: EASE }}
+                  >
+                    <a
+                      href={`#gift-${s.category}`}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        document
+                          .getElementById(`gift-${s.category}`)
+                          ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                      }}
+                      className="border-line text-ink hover:bg-soft flex items-center gap-2 rounded-full border bg-white py-1.5 pr-3.5 pl-1.5 text-sm font-semibold transition-colors"
+                    >
+                      <span
+                        aria-hidden
+                        className="grid h-7 w-7 place-items-center rounded-full"
+                        style={{ background: s.tint }}
+                      >
+                        <svg
+                          viewBox="0 0 24 24"
+                          className="text-ink h-4 w-4"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth={1.7}
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[s.category] }}
+                        />
+                      </span>
+                      {s.label}
+                    </a>
+                  </motion.li>
+                ))}
+              </ul>
+            </nav>
           )}
 
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={`${key}-${tab}`}
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, transition: { duration: 0.15 } }}
-              transition={{ duration: 0.35, ease: EASE }}
-              role="region"
-              aria-label={section ? section.label : "Top picks"}
-            >
-              <ProductGrid
-                products={products}
-                query={`gift-finder:${section?.query ?? "picks"}`}
-                reasons={section ? undefined : reasons}
-                layoutScope={`gift-${tab}`}
-                priorityFirst
-              />
-            </motion.div>
-          </AnimatePresence>
-
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            {section ? (
-              <Link
-                href={`/search?q=${encodeURIComponent(section.query)}`}
-                className="goshopp-button rounded-full px-5 py-3 text-sm font-semibold"
+          {/* Every idea as its own section, all open. */}
+          <div className="flex flex-col">
+            {data.sections.map((s, i) => (
+              <motion.section
+                key={`${key}-${s.category}`}
+                id={`gift-${s.category}`}
+                aria-labelledby={`gift-${s.category}-title`}
+                initial={{ opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: Math.min(i, 3) * 0.08, duration: 0.45, ease: EASE }}
+                className="border-line scroll-mt-28 border-t pt-8 pb-10 first:border-t-0 first:pt-4"
               >
-                See every {section.label.toLowerCase()} we list
-              </Link>
-            ) : (
-              data.sections.slice(0, 3).map((s) => (
-                <button
-                  key={s.category}
-                  type="button"
-                  onClick={() => setTab(s.category)}
-                  className="border-line text-ink hover:bg-soft rounded-full border bg-white px-4 py-2.5 text-sm font-semibold transition-colors"
-                >
-                  More {s.label.toLowerCase()}
-                </button>
-              ))
-            )}
+                <div className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+                  <div className="flex min-w-0 items-start gap-3.5">
+                    <span
+                      aria-hidden
+                      className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl"
+                      style={{ background: s.tint }}
+                    >
+                      <svg
+                        viewBox="0 0 24 24"
+                        className="text-ink h-6 w-6"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={1.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        dangerouslySetInnerHTML={{ __html: CATEGORY_ICONS[s.category] }}
+                      />
+                    </span>
+                    <div className="min-w-0">
+                      <h3
+                        id={`gift-${s.category}-title`}
+                        className="text-xl font-bold tracking-tight sm:text-2xl"
+                      >
+                        {s.label}
+                      </h3>
+                      <p className="text-muted-ink mt-0.5 text-sm">{s.reason}</p>
+                      {s.because.length > 0 && (
+                        <p className="mt-2 flex flex-wrap gap-1.5">
+                          {s.because.map((t) => (
+                            <span
+                              key={t}
+                              className="bg-soft text-ink rounded-full px-2.5 py-0.5 text-xs font-semibold"
+                            >
+                              {t}
+                            </span>
+                          ))}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                  <Link
+                    href={`/search?q=${encodeURIComponent(s.query)}`}
+                    className="text-ink shrink-0 rounded-full text-sm font-semibold underline underline-offset-4"
+                  >
+                    See all {s.total} {s.label.toLowerCase()}
+                  </Link>
+                </div>
+                {s.overBudget && (
+                  <p className="bg-beurre/60 text-ink mb-6 rounded-2xl px-4 py-3 text-sm">
+                    Nothing here fits the budget, so these are the most affordable {s.label.toLowerCase()} we
+                    list.
+                  </p>
+                )}
+                <ProductGrid
+                  products={s.products}
+                  query={`gift-finder:${s.query}`}
+                  layoutScope={`gift-${s.category}`}
+                  priorityFirst={i === 0}
+                />
+              </motion.section>
+            ))}
           </div>
         </>
       )}
     </motion.section>
-  );
-}
-
-/** "Top picks" badges: the tag that brought each product in ("Loves reading", "Housewarming"). */
-function useReasons(data: GiftFinderResult | null): Map<string, string> {
-  return useMemo(() => {
-    const m = new Map<string, string>();
-    for (const s of data?.sections ?? []) {
-      const tag = s.because.find((b) => b.startsWith("Loves")) ?? s.because[0];
-      if (!tag || tag === "You asked for it") continue;
-      for (const p of s.products) if (!m.has(p.id)) m.set(p.id, tag);
-    }
-    return m;
-  }, [data]);
-}
-
-function IdeaCard({
-  index,
-  selected,
-  onSelect,
-  title,
-  reason,
-  tags = [],
-  count,
-  tint,
-  icon,
-  gradient,
-  overBudget,
-}: {
-  index: number;
-  selected: boolean;
-  onSelect: () => void;
-  title: string;
-  reason: string;
-  tags?: string[];
-  count: number;
-  tint?: string;
-  icon?: string;
-  gradient?: boolean;
-  overBudget?: boolean;
-}) {
-  return (
-    <motion.li
-      initial={{ opacity: 0, y: 16 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.06 * index, duration: 0.45, ease: EASE }}
-    >
-      <motion.button
-        type="button"
-        onClick={onSelect}
-        aria-pressed={selected}
-        whileHover={{ y: -3 }}
-        whileTap={{ scale: 0.97 }}
-        className={`relative flex h-full w-[240px] flex-col gap-2 overflow-hidden rounded-[24px] p-4 text-left transition-shadow max-sm:w-[210px] sm:w-[260px] ${
-          selected
-            ? "shadow-[0_0_0_2px_var(--ink),0_12px_28px_-14px_rgba(0,0,0,0.35)]"
-            : "shadow-[0_0_0_1px_var(--line)] hover:shadow-[0_0_0_1px_var(--line),0_10px_24px_-14px_rgba(0,0,0,0.3)]"
-        }`}
-      >
-        <span
-          aria-hidden
-          className={`absolute inset-0 -z-10 ${gradient ? "goshopp-gradient opacity-70" : "bg-white"}`}
-        />
-        <span className="flex items-center gap-3">
-          <span
-            aria-hidden
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/80"
-            style={tint ? { background: tint } : undefined}
-          >
-            {icon ? (
-              <svg
-                viewBox="0 0 24 24"
-                className="text-ink h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                dangerouslySetInnerHTML={{ __html: icon }}
-              />
-            ) : (
-              <svg
-                viewBox="0 0 24 24"
-                className="text-ink h-5 w-5"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={1.6}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 10h16v10H4zM3 7h18v3H3zM12 7v13" />
-                <path d="M12 7c-1.5-3-5-3.5-5-1.2C7 7 9.5 7 12 7Zm0 0c1.5-3 5-3.5 5-1.2C17 7 14.5 7 12 7Z" />
-              </svg>
-            )}
-          </span>
-          <span className="min-w-0">
-            <span className="text-ink block truncate text-base font-bold">{title}</span>
-            <span className="text-muted-ink block text-xs font-semibold">
-              {overBudget ? "Over budget" : `${count} ${count === 1 ? "gift" : "gifts"}`}
-            </span>
-          </span>
-        </span>
-        <span className="text-ink/80 line-clamp-2 text-sm leading-snug">{reason}</span>
-        {tags.length > 0 && (
-          <span className="mt-auto flex flex-wrap gap-1.5">
-            {tags.map((t) => (
-              <span key={t} className="bg-soft text-ink rounded-full px-2 py-0.5 text-[11px] font-semibold">
-                {t}
-              </span>
-            ))}
-          </span>
-        )}
-      </motion.button>
-    </motion.li>
   );
 }

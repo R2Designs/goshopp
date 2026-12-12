@@ -22,6 +22,7 @@ import { CategoryBar } from "./CategoryBar";
 import { GiftFinder } from "./GiftFinder";
 import { GiftResults } from "./GiftResults";
 import { HeroVideo } from "./HeroVideo";
+import { giftPagePath } from "@/lib/giftPages";
 import { Logo } from "./Logo";
 import { PincodeChip } from "./PincodeChip";
 import { ProductGrid } from "./ProductGrid";
@@ -378,9 +379,53 @@ function Landing() {
           <motion.div {...leave}>
             <TrendingShelf onSearch={go} />
           </motion.div>
+
+          <PopularGiftSearches />
         </div>
       </main>
     </motion.div>
+  );
+}
+
+/** Popular gift searches, each its own crawlable page (/gifts/for/…), linked so people and crawlers find them. */
+const POPULAR_GIFT_PAGES: [who: string, occasion: string | undefined, label: string][] = [
+  ["grandfather", "birthday", "Birthday gifts for grandfather"],
+  ["mother", "birthday", "Birthday gifts for mom"],
+  ["father", "birthday", "Birthday gifts for dad"],
+  ["wife", "anniversary", "Anniversary gifts for wife"],
+  ["husband", "anniversary", "Anniversary gifts for husband"],
+  ["couple", "wedding", "Wedding gifts for the couple"],
+  ["brother", "wedding", "Gifts for brother’s wedding"],
+  ["friend", "housewarming", "Housewarming gifts for friends"],
+  ["sister", "rakhi", "Rakhi gifts for sister"],
+  ["brother", "rakhi", "Rakhi gifts for brother"],
+  ["boss", "diwali", "Diwali gifts for boss"],
+  ["colleague", "farewell", "Farewell gifts for colleagues"],
+  ["girlfriend", "valentines", "Valentine’s gifts for girlfriend"],
+  ["boyfriend", "birthday", "Birthday gifts for boyfriend"],
+  ["teacher", "thank-you", "Thank-you gifts for teachers"],
+  ["parents", undefined, "Gifts for parents"],
+];
+
+function PopularGiftSearches() {
+  return (
+    <nav aria-labelledby="popular-gifts" className="border-line mt-14 border-t pt-10 pb-6">
+      <h2 id="popular-gifts" className="font-display text-xl font-bold tracking-tight">
+        Popular gift searches
+      </h2>
+      <ul className="mt-4 flex flex-wrap gap-2">
+        {POPULAR_GIFT_PAGES.map(([who, occasion, label]) => (
+          <li key={label}>
+            <Link
+              href={giftPagePath(who, occasion)}
+              className="border-line hover:bg-soft inline-flex rounded-full border px-3.5 py-1.5 text-sm"
+            >
+              {label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 

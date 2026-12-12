@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { CATEGORY_ICONS } from "@/lib/categories";
-import { briefFromParams, briefToParams, hasBrief } from "@/lib/giftBrief";
+import { briefFromParams, briefToParams, findOccasion, findRelation, hasBrief } from "@/lib/giftBrief";
+import { PAGE_RELATIONS, giftPagePath } from "@/lib/giftPages";
 import type { GiftFinderResult } from "@/lib/giftFinder";
 import { ProductGrid } from "./ProductGrid";
 import { SkeletonGrid } from "./SkeletonGrid";
@@ -43,6 +44,14 @@ export function GiftResults() {
     return () => ac.abort();
   }, [key, active]);
 
+  // The shareable, indexable page behind this search (recipient and occasion only).
+  const relation = brief.who ? findRelation(brief.who) : undefined;
+  const occasion = brief.occasion ? findOccasion(brief.occasion) : undefined;
+  const pageHref =
+    relation && PAGE_RELATIONS.some((r) => r.id === relation.id)
+      ? giftPagePath(relation.id, occasion?.id)
+      : null;
+
   const loading = state.key !== key;
   const data = loading ? null : state.data;
   if (!active) return null;
@@ -63,6 +72,15 @@ export function GiftResults() {
             {data?.headline ?? (state.error && !loading ? "Gift ideas" : "Finding gift ideas…")}
           </h2>
           <p className="text-muted-ink mt-1 text-sm">{data?.summary ?? " "}</p>
+          {pageHref && (
+            <Link
+              href={pageHref}
+              className="text-ink mt-2 inline-block text-sm font-semibold underline underline-offset-4"
+            >
+              {occasion ? `All ${occasion.label.toLowerCase()} gift ideas` : "All gift ideas"} for{" "}
+              {relation?.id === "couple" ? "the couple" : `your ${relation?.label}`} →
+            </Link>
+          )}
         </div>
         {/* A short query ("smeg kettle") may want the regular product search too. */}
         {text && text.trim().split(/\s+/).length <= 4 && (

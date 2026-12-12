@@ -21,6 +21,7 @@ import { AccountButton } from "./AccountButton";
 import { CategoryBar } from "./CategoryBar";
 import { GiftFinder } from "./GiftFinder";
 import { GiftResults } from "./GiftResults";
+import { HeroVideo } from "./HeroVideo";
 import { Logo } from "./Logo";
 import { PincodeChip } from "./PincodeChip";
 import { ProductGrid } from "./ProductGrid";
@@ -246,60 +247,56 @@ function Landing() {
         <motion.section
           layout
           transition={{ layout: { type: "spring", stiffness: 220, damping: 32 } }}
-          className={`relative isolate z-10 mt-4 flex flex-col justify-center rounded-[32px] px-3 text-center sm:mt-6 sm:px-6 ${
+          className={`relative isolate z-10 mt-4 flex flex-col justify-center rounded-[28px] px-3 text-center sm:mt-6 sm:px-6 ${
             hasResults
-              ? "py-5 sm:py-7"
+              ? "py-4 sm:py-6"
               : "min-h-[calc(100svh-96px)] py-10 sm:min-h-[calc(100svh-128px)] lg:min-h-[calc(100svh-136px)]"
           }`}
         >
-          {/* Backdrop lives in its own clipped layer so the gift finder's suggestions can overflow the hero. */}
-          <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[32px]">
-            <motion.div
-              className="goshopp-gradient absolute inset-0 opacity-70"
-              initial={{ opacity: 0, scale: 1.05 }}
-              animate={{ opacity: 0.7, scale: 1 }}
-              {...leave}
-              transition={{ duration: 1.2, ease: EASE }}
-            />
-            <div className="absolute inset-0">
-              <span className="goshopp-orb bg-blush top-[-60px] left-[8%] h-56 w-56" />
-              <span
-                className="goshopp-orb bg-lavande top-[30%] right-[6%] h-64 w-64"
-                style={{ animationDelay: "-4s" }}
-              />
-              <span
-                className="goshopp-orb bg-beurre bottom-[-80px] left-[40%] h-56 w-72"
-                style={{ animationDelay: "-8s" }}
-              />
-            </div>
-          </div>
+          {/* Backdrop: footage playing through white-gapped panels (clipped on its own layer so the box can overflow). */}
+          <HeroVideo compact={hasResults} />
 
-          <AnimatePresence initial={false}>
-            {!hasResults && (
-              <motion.h1
-                key="hint"
-                {...leave}
-                initial={{ opacity: 0, y: 12 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
-                transition={{ delay: 0.2, duration: 0.6, ease: EASE }}
-                className="text-ink/75 mb-4 text-sm font-semibold sm:mb-5 sm:text-base"
-              >
-                Tell us about your gifting needs
-              </motion.h1>
-            )}
-          </AnimatePresence>
-          {hasResults && <h1 className="sr-only">goshopp gift finder</h1>}
-
+          {/* Frosted pastel card that holds the hint and the search box above the footage. */}
           <motion.div
-            className="relative z-30 flex justify-center"
-            initial={{ opacity: 0, y: 24, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.35, type: "spring", stiffness: 200, damping: 22 }}
+            layout
+            transition={{ layout: { type: "spring", stiffness: 220, damping: 32 } }}
+            className={`relative z-30 mx-auto w-full max-w-[1080px] rounded-[32px] ${
+              hasResults ? "p-2 sm:p-3" : "px-3 py-7 sm:px-10 sm:py-10"
+            }`}
           >
-            <Suspense fallback={<GiftFinderFallback />}>
-              <GiftFinder onSubmittedChange={setHasResults} />
-            </Suspense>
+            <span
+              aria-hidden
+              className="absolute inset-0 -z-10 overflow-hidden rounded-[32px] bg-white/55 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+            >
+              <span className="goshopp-gradient absolute inset-0 opacity-60" />
+            </span>
+            <AnimatePresence initial={false}>
+              {!hasResults && (
+                <motion.h1
+                  key="hint"
+                  {...leave}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
+                  transition={{ delay: 0.2, duration: 0.6, ease: EASE }}
+                  className="text-ink/80 mb-4 text-sm font-semibold sm:mb-5 sm:text-base"
+                >
+                  Tell us about your gifting needs
+                </motion.h1>
+              )}
+            </AnimatePresence>
+            {hasResults && <h1 className="sr-only">goshopp gift finder</h1>}
+
+            <motion.div
+              className="relative z-30 flex justify-center"
+              initial={{ opacity: 0, y: 24, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 0.35, type: "spring", stiffness: 200, damping: 22 }}
+            >
+              <Suspense fallback={<GiftFinderFallback />}>
+                <GiftFinder onSubmittedChange={setHasResults} />
+              </Suspense>
+            </motion.div>
           </motion.div>
 
           {!hasResults && (
@@ -312,7 +309,7 @@ function Landing() {
               onClick={() =>
                 document.getElementById("browse")?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
-              className="text-ink/70 hover:text-ink absolute inset-x-0 bottom-4 mx-auto flex w-fit flex-col items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold sm:bottom-6"
+              className="text-ink absolute inset-x-0 bottom-4 z-20 mx-auto flex w-fit items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold shadow-sm backdrop-blur sm:bottom-6"
             >
               Or browse the shop
               <motion.svg

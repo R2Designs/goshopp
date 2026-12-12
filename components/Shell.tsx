@@ -253,10 +253,10 @@ function Landing() {
               : "min-h-[calc(100svh-96px)] py-10 sm:min-h-[calc(100svh-128px)] lg:min-h-[calc(100svh-136px)]"
           }`}
         >
-          {/* Backdrop: footage playing through white-gapped panels (clipped on its own layer so the box can overflow). */}
+          {/* Backdrop: party footage under a translucent pastel card that covers the whole hero (clipped on its own layer so the box can overflow). */}
           <HeroVideo compact={hasResults} />
 
-          {/* Frosted pastel card that holds the hint and the search box above the footage. */}
+          {/* Holds the hint and the search box above the footage. */}
           <motion.div
             layout
             transition={{ layout: { type: "spring", stiffness: 220, damping: 32 } }}
@@ -264,12 +264,6 @@ function Landing() {
               hasResults ? "p-2 sm:p-3" : "px-3 py-7 sm:px-10 sm:py-10"
             }`}
           >
-            <span
-              aria-hidden
-              className="absolute inset-0 -z-10 overflow-hidden rounded-[32px] bg-white/55 shadow-[0_30px_80px_-30px_rgba(0,0,0,0.45)] backdrop-blur-xl"
-            >
-              <span className="goshopp-gradient absolute inset-0 opacity-60" />
-            </span>
             <AnimatePresence initial={false}>
               {!hasResults && (
                 <motion.h1

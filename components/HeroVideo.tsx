@@ -19,8 +19,8 @@ function videoAllowed(): boolean {
 }
 
 /**
- * The hero backdrop: tall panels separated by white gaps, with a short,
- * softly blurred montage of parties and shopping looping through them.
+ * The hero backdrop: a short, softly blurred montage of parties and
+ * shopping, seen through a translucent pastel card that covers it all.
  * One small self-hosted file (~2.5 MB), muted, inline, never in the tab
  * order; paused when the hero is off screen or the tab is hidden. With
  * reduced motion or data saver on, a still frame shows instead.
@@ -94,22 +94,14 @@ export function HeroVideo({ compact = false }: { compact?: boolean }) {
           className="absolute inset-0 h-full w-full scale-105 object-cover"
         />
       )}
-      {/* Soft wash so the white search card always reads clearly. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/10 via-transparent to-black/25" />
+      {/* The translucent pastel card over the whole video; the footage is already blurred, so no backdrop-filter is needed. */}
+      <div className="absolute inset-0 bg-white/45" />
+      <div className="goshopp-gradient absolute inset-0 opacity-50" />
       {!compact && (
-        <span className="absolute bottom-3 left-4 text-[10px] font-medium tracking-wide text-white/70">
+        <span className="text-ink/60 absolute bottom-3 left-4 text-[10px] font-medium tracking-wide">
           Video: Pexels
         </span>
       )}
-      {/* White gaps that split the footage into panels: 4 on wide screens, 2 on phones. */}
-      {!compact &&
-        [25, 50, 75].map((at) => (
-          <span
-            key={at}
-            className={`absolute inset-y-0 w-3 -translate-x-1/2 bg-white sm:w-5 lg:block lg:w-6 ${at === 50 ? "" : "hidden"}`}
-            style={{ left: `${at}%` }}
-          />
-        ))}
     </div>
   );
 }

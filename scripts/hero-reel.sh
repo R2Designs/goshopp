@@ -25,7 +25,7 @@ CLIPS=(
 )
 SPEED=1.6       # playback speed (at most 2x)
 TAKE=3.84       # seconds of source per clip
-BLUR=3          # gaussian blur sigma
+BLUR=14         # gaussian blur sigma (heavy: shapes and colour only)
 
 root=$(cd "$(dirname "$0")/.." && pwd)
 work=$(mktemp -d)

@@ -266,6 +266,21 @@ function Landing() {
           >
             <AnimatePresence initial={false}>
               {!hasResults && (
+                // Big wordmark above the search box, search-engine style (the header logo stays the link home).
+                <motion.p
+                  key="wordmark"
+                  aria-hidden
+                  {...leave}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
+                  transition={{ delay: 0.1, duration: 0.6, ease: EASE }}
+                  className="font-display text-primary mb-3 text-[56px] leading-none font-bold tracking-[-0.05em] sm:mb-4 sm:text-[88px] lg:text-[104px]"
+                >
+                  goshopp
+                </motion.p>
+              )}
+              {!hasResults && (
                 <motion.h1
                   key="hint"
                   {...leave}

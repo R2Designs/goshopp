@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Blurred party and shopping montage, rebuilt by scripts/hero-reel.sh:
- * a wide cut for desktop and a tall cut for phones, ~1.7 MB each.
+ * a wide cut for desktop and a tall cut for phones, ~1.5 MB each.
  */
 const REEL = { wide: "/hero/party-reel", tall: "/hero/party-reel-tall" };
 const PHONE = "(max-width: 640px)";
@@ -21,7 +21,7 @@ function videoAllowed(): boolean {
 /**
  * The hero backdrop: a short, softly blurred montage of parties and
  * shopping, seen through a translucent pastel card that covers it all.
- * One small self-hosted file (~1.7 MB), muted, inline, never in the tab
+ * One small self-hosted file (~1.5 MB), muted, inline, never in the tab
  * order; paused when the hero is off screen or the tab is hidden. With
  * reduced motion or data saver on, a still frame shows instead.
  */

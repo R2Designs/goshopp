@@ -33,52 +33,16 @@ const EXAMPLES = [
   "my 16-year-old nephew who’s into gaming",
 ];
 
-const TRY = [
-  "Housewarming for my grandfather, aged 70 to 80, under ₹5,000",
-  "My brother’s wedding, budget ₹10,000",
-  "Anniversary gift for my wife, she loves perfumes",
-];
-
 /* ───────────────────────── Slot vocabulary ───────────────────────── */
 
-type Suggestion = { label: string; set: GiftBrief };
-
-const WHO_CHOICES = [
-  "grandfather",
-  "grandmother",
-  "mother",
-  "father",
-  "wife",
-  "husband",
-  "brother",
-  "sister",
-  "best friend",
-  "the couple",
-  "son",
-  "daughter",
-  "colleague",
-  "boss",
-  "parents",
-  "teacher",
-];
-const AGE_CHOICES: [string, string, string][] = [
-  ["Under 12", "5", "12"],
-  ["Teens", "13", "19"],
-  ["20s", "20", "29"],
-  ["30s", "30", "39"],
-  ["40s", "40", "49"],
-  ["50s", "50", "59"],
-  ["60s", "60", "69"],
-  ["70+", "70", "90"],
-];
-const BUDGET_CHOICES: [string, string][] = [
-  ["Under ₹1,000", "1,000"],
-  ["₹1,000–₹2,500", "1,000–2,500"],
-  ["₹2,500–₹5,000", "2,500–5,000"],
-  ["₹5,000–₹10,000", "5,000–10,000"],
-  ["₹10,000–₹25,000", "10,000–25,000"],
-  ["Up to ₹50,000", "50,000"],
-];
+/** Native autocomplete per blank: quiet help that doesn't crowd the box (no chips). */
+const SLOT_OPTIONS: Partial<Record<BriefField, string[]>> = {
+  who: [...new Set(RELATIONS.filter((r) => !["him", "her", "myself"].includes(r.id)).map((r) => r.label))],
+  occasion: OCCASIONS.map((o) => o.label.toLowerCase()),
+  category: CATEGORY_CHOICES.map((c) => c.label),
+  budget: ["1,000", "2,500", "5,000", "10,000", "25,000", "1,000–2,500", "2,500–5,000", "5,000–10,000"],
+  likes: INTERESTS.map((i) => i.label),
+};
 
 const SLOT_LABEL: Record<BriefField, string> = {
   who: "Who is the gift for?",
@@ -89,58 +53,6 @@ const SLOT_LABEL: Record<BriefField, string> = {
   budget: "Budget in rupees",
   likes: "What do they love?",
 };
-
-function matches(label: string, q: string) {
-  const v = q.trim().toLowerCase();
-  return !v || label.toLowerCase().includes(v);
-}
-
-function suggestionsFor(field: BriefField, value: string, brief: GiftBrief): Suggestion[] {
-  switch (field) {
-    case "who": {
-      const extra = RELATIONS.filter(
-        (r) =>
-          value.trim().length > 1 &&
-          !WHO_CHOICES.includes(r.label) &&
-          r.words.some((w) => w.startsWith(value.trim().toLowerCase())),
-      ).map((r) => r.label);
-      return [...WHO_CHOICES.filter((w) => matches(w, value)), ...extra]
-        .slice(0, 12)
-        .map((w) => ({ label: w, set: { who: w } }));
-    }
-    case "ageFrom":
-    case "ageTo":
-      return AGE_CHOICES.map(([label, from, to]) => ({ label, set: { ageFrom: from, ageTo: to } }));
-    case "occasion":
-      return OCCASIONS.filter(
-        (o) => matches(o.label, value) || o.words.some((w) => matches(w, value) && value.trim().length > 1),
-      )
-        .slice(0, 12)
-        .map((o) => ({ label: o.label, set: { occasion: o.label.toLowerCase() } }));
-    case "category":
-      return CATEGORY_CHOICES.filter((c) => matches(c.label, value)).map((c) => ({
-        label: c.label.charAt(0).toUpperCase() + c.label.slice(1),
-        set: { category: c.label },
-      }));
-    case "budget":
-      return BUDGET_CHOICES.map(([label, v]) => ({ label, set: { budget: v } }));
-    case "likes": {
-      const parts = (brief.likes ?? "")
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
-      const last = value.includes(",") ? value.slice(value.lastIndexOf(",") + 1) : value;
-      return INTERESTS.filter(
-        (i) => !parts.includes(i.label) && matches(i.label, parts.includes(last.trim()) ? "" : last),
-      )
-        .slice(0, 12)
-        .map((i) => {
-          const kept = value.includes(",") ? parts.slice(0, -1) : parts.filter((p) => p !== last.trim());
-          return { label: i.label, set: { likes: [...kept, i.label].slice(-3).join(", ") } };
-        });
-    }
-  }
-}
 
 /** Tidy a budget as typed ("5k" → "5,000", "2000-5000" → "2,000–5,000"). */
 function tidyBudget(v: string): string {
@@ -174,9 +86,8 @@ type SlotProps = {
   placeholder: string;
   /** Filled by reading the free text (not typed into the slot). */
   fromText: boolean;
-  open: boolean;
-  listId: string;
-  activeOption: number;
+  /** id of the blank's <datalist>, if it has one. */
+  listId?: string;
   inputMode?: "text" | "numeric";
   maxLength?: number;
   inputRef: (el: HTMLInputElement | null) => void;
@@ -196,9 +107,7 @@ function Slot({
   value,
   placeholder,
   fromText,
-  open,
   listId,
-  activeOption,
   inputMode = "text",
   maxLength = 40,
   inputRef,
@@ -231,18 +140,14 @@ function Slot({
         onKeyDown={onKeyDown}
         placeholder={placeholder}
         aria-label={SLOT_LABEL[field]}
-        role="combobox"
-        aria-autocomplete="list"
-        aria-expanded={open}
-        aria-controls={listId}
-        aria-activedescendant={open && activeOption >= 0 ? `${listId}-${activeOption}` : undefined}
+        list={listId}
         autoComplete="off"
         autoCapitalize="none"
         spellCheck={false}
         inputMode={inputMode}
         enterKeyHint="search"
         maxLength={maxLength}
-        className={`text-ink placeholder:text-muted-ink col-start-1 row-start-1 w-full min-w-[2ch] rounded-lg border-b-2 bg-transparent px-1.5 font-semibold transition-colors outline-none placeholder:font-medium focus:bg-white focus:shadow-[0_0_0_2px_var(--ink)] ${
+        className={`text-ink placeholder:text-muted-ink col-start-1 row-start-1 w-full min-w-[2ch] rounded-lg border-b-2 bg-transparent px-1.5 font-semibold transition-colors outline-none placeholder:font-medium focus:bg-white focus:shadow-[0_0_0_2px_var(--ink)] [&::-webkit-calendar-picker-indicator]:!hidden [&::-webkit-list-button]:!hidden ${
           filled ? "border-transparent" : "border-ink/45 border-dotted"
         }`}
       />
@@ -262,12 +167,12 @@ type Props = {
  *
  * 1. A big box: type (or say) anything about the gift.
  * 2. As soon as you type, it grows a fill-in-the-blanks sentence. What you
- *    typed fills the blanks live; any blank can be edited, with suggestions.
+ *    typed fills the blanks live; any blank can be edited (with native autocomplete).
  * 3. Submitting puts the brief in the URL (/?for=grandfather&occasion=…), the
  *    box shrinks to a summary and tailored gift ideas appear below.
  *
- * Keyboard: "/" focuses the box; Enter finds gifts; ↑/↓ move through a blank's
- * suggestions and Enter picks one; Esc closes suggestions, then collapses.
+ * Keyboard: "/" focuses the box; Enter finds gifts; Tab moves between blanks;
+ * ↓ opens a blank's autocomplete; Esc goes back to the text box.
  */
 export function GiftFinder({ onSubmittedChange }: Props) {
   const router = useRouter();
@@ -278,9 +183,6 @@ export function GiftFinder({ onSubmittedChange }: Props) {
   const [text, setText] = useState(fromUrl.text);
   const [overrides, setOverrides] = useState<GiftBrief>(() => overridesFor(fromUrl));
   const [editing, setEditing] = useState(false);
-  const [guided, setGuided] = useState(false);
-  const [activeSlot, setActiveSlot] = useState<BriefField | null>(null);
-  const [option, setOption] = useState(-1);
   const [announce, setAnnounce] = useState("");
   const [nudge, setNudge] = useState(false);
   const [exampleIndex, setExampleIndex] = useState(0);
@@ -289,7 +191,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
   const textRef = useRef<HTMLTextAreaElement>(null);
   const slotRefs = useRef<Partial<Record<BriefField, HTMLInputElement | null>>>({});
   const voiceBase = useRef("");
-  const listId = useId();
+  const listBase = useId();
   const hintId = useId();
   const statusId = useId();
 
@@ -301,7 +203,6 @@ export function GiftFinder({ onSubmittedChange }: Props) {
     setText(fromUrl.text);
     setOverrides(overridesFor(fromUrl));
     setEditing(false);
-    setActiveSlot(null);
   }
 
   const parsed = useMemo(() => parseGiftText(text), [text]);
@@ -314,7 +215,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
     return b;
   }, [parsed, overrides]);
 
-  const expanded = (!submitted || editing) && (text.trim().length > 0 || guided || hasBrief(overrides));
+  const expanded = (!submitted || editing) && (text.trim().length > 0 || hasBrief(overrides));
   const compact = Boolean(submitted) && !editing;
 
   useEffect(() => onSubmittedChange?.(Boolean(submitted)), [submitted, onSubmittedChange]);
@@ -394,13 +295,6 @@ export function GiftFinder({ onSubmittedChange }: Props) {
 
   const setSlot = (patch: GiftBrief) => setOverrides((o) => ({ ...o, ...patch }));
 
-  const focusNextEmpty = (after: BriefField, next: GiftBrief) => {
-    const order: BriefField[] = ["who", "ageFrom", "ageTo", "occasion", "category", "budget", "likes"];
-    const start = order.indexOf(after) + 1;
-    const target = order.slice(start).find((f) => !next[f]?.trim() && !(f === "ageTo" && next.ageFrom));
-    if (target) slotRefs.current[target]?.focus();
-  };
-
   const submit = () => {
     if (speech.status === "listening") speech.stop();
     if (!hasBrief(brief)) {
@@ -416,8 +310,6 @@ export function GiftFinder({ onSubmittedChange }: Props) {
     const tidy = { ...brief, ...(brief.budget ? { budget: tidyBudget(brief.budget) } : {}) };
     const qs = briefToParams(tidy, text).toString();
     setEditing(false);
-    setActiveSlot(null);
-    setGuided(false);
     (document.activeElement as HTMLElement | null)?.blur();
     window.scrollTo({ top: 0, behavior: "smooth" });
     if (qs === urlKey) return;
@@ -428,47 +320,17 @@ export function GiftFinder({ onSubmittedChange }: Props) {
     setText("");
     setOverrides({});
     setEditing(true);
-    setGuided(false);
     window.history.pushState(null, "", "/");
     requestAnimationFrame(() => textRef.current?.focus());
   };
 
-  const tryExample = (example: string) => {
-    updateText(example);
-    setOverrides({});
-    requestAnimationFrame(() => textRef.current?.focus());
-  };
-
-  /* Suggestions for the blank being edited. */
-  const suggestions = activeSlot ? suggestionsFor(activeSlot, brief[activeSlot] ?? "", brief) : [];
-  const showSuggestions = activeSlot !== null && suggestions.length > 0;
-
-  const pick = (s: Suggestion) => {
-    if (!activeSlot) return;
-    const field = activeSlot;
-    setSlot(s.set);
-    setOption(-1);
-    const next = { ...brief, ...s.set };
-    if (field === "likes") return; // likes take several; stay put
-    focusNextEmpty(field === "ageFrom" ? "ageTo" : field, next);
-  };
-
   const slotKeyDown = (field: BriefField) => (e: React.KeyboardEvent<HTMLInputElement>) => {
-    const n = suggestions.length;
-    if (e.key === "ArrowDown" && n) {
+    if (e.key === "Enter" && !e.nativeEvent.isComposing) {
       e.preventDefault();
-      setOption((o) => (o + 1 >= n ? 0 : o + 1));
-    } else if (e.key === "ArrowUp" && n) {
-      e.preventDefault();
-      setOption((o) => (o <= 0 ? n - 1 : o - 1));
-    } else if (e.key === "Enter") {
-      e.preventDefault();
-      if (showSuggestions && option >= 0 && option < n) pick(suggestions[option]);
-      else submit();
+      submit();
     } else if (e.key === "Escape") {
       e.preventDefault();
-      if (showSuggestions && activeSlot) setActiveSlot(null);
-      else textRef.current?.focus();
+      textRef.current?.focus();
     } else if (e.key === "Backspace" && !(brief[field] ?? "") && field !== "who") {
       // Backspace in an empty blank hops back to the previous one.
       const order: BriefField[] = ["who", "ageFrom", "ageTo", "occasion", "category", "budget", "likes"];
@@ -486,21 +348,12 @@ export function GiftFinder({ onSubmittedChange }: Props) {
       value={brief[field] ?? ""}
       placeholder={placeholder}
       fromText={overrides[field] === undefined && Boolean(parsed[field])}
-      open={activeSlot === field && showSuggestions}
-      listId={listId}
-      activeOption={activeSlot === field ? option : -1}
+      listId={SLOT_OPTIONS[field] ? `${listBase}-${field}` : undefined}
       inputRef={(el) => {
         slotRefs.current[field] = el;
       }}
-      onChange={(v) => {
-        setSlot({ [field]: v });
-        setOption(-1);
-      }}
-      onFocus={() => {
-        setActiveSlot(field);
-        setOption(-1);
-        setFocused(true);
-      }}
+      onChange={(v) => setSlot({ [field]: v })}
+      onFocus={() => setFocused(true)}
       onBlur={() => {
         setFocused(false);
         if (field === "budget" && brief.budget) setSlot({ budget: tidyBudget(brief.budget) });
@@ -657,7 +510,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
             <>
               {/* ── Free text + mic + search ── */}
               <div
-                className={`flex items-start gap-2 ${expanded ? "px-2 pt-2 pb-1 sm:px-3 sm:pt-3" : "py-1.5 pr-1.5 pl-2"}`}
+                className={`flex items-start gap-2 ${expanded ? "px-3 pt-3 pb-3 sm:px-4 sm:pt-4 sm:pb-4" : "py-1.5 pr-1.5 pl-2"}`}
               >
                 <label className="relative min-w-0 flex-1 cursor-text px-3 py-1.5 sm:px-4">
                   <span className="sr-only">Describe the gift you’re looking for</span>
@@ -668,7 +521,6 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                     onChange={(e) => updateText(e.target.value.replace(/\n/g, " "))}
                     onFocus={() => {
                       setFocused(true);
-                      setActiveSlot(null);
                     }}
                     onBlur={() => setFocused(false)}
                     onKeyDown={(e) => {
@@ -677,7 +529,6 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                         submit();
                       } else if (e.key === "Escape") {
                         if (editing && submitted) setEditing(false);
-                        else if (!text) setGuided(false);
                       } else if (
                         e.key === "ArrowDown" &&
                         expanded &&
@@ -704,7 +555,9 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                     <span
                       aria-hidden
                       className={`text-muted-ink pointer-events-none absolute inset-x-3 top-1.5 flex items-center gap-[0.3em] overflow-hidden whitespace-nowrap sm:inset-x-4 ${
-                        expanded ? "h-[32px] text-[17px] sm:text-xl" : "h-[44px] text-base sm:h-[48px] sm:text-lg"
+                        expanded
+                          ? "h-[32px] text-[17px] sm:text-xl"
+                          : "h-[44px] text-base sm:h-[48px] sm:text-lg"
                       }`}
                     >
                       {listening ? (
@@ -829,17 +682,17 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                     transition={{ duration: 0.4, ease: EASE }}
                     className="overflow-hidden"
                   >
-                    <fieldset className="border-line mx-3 min-w-0 border-t px-2 pt-4 pb-2 sm:mx-4 sm:px-3">
+                    <fieldset className="border-line mx-4 min-w-0 border-t px-2 pt-6 pb-4 sm:mx-6 sm:px-3 sm:pt-7 sm:pb-5">
                       <legend className="sr-only">Gift details. Fill in any blanks; all are optional.</legend>
                       <p
-                        className="text-muted-ink mb-2 text-xs font-bold tracking-[0.08em] uppercase"
+                        className="text-muted-ink mb-3 text-xs font-bold tracking-[0.08em] uppercase"
                         aria-hidden
                       >
                         {hasBrief(parsed)
                           ? "Here’s what we understood. Edit any blank"
                           : "Or fill in the blanks"}
                       </p>
-                      <p className="text-ink/80 text-[17px] leading-[2.1] sm:text-xl sm:leading-[2.1]">
+                      <p className="text-ink/80 text-[17px] leading-[2.4] sm:text-xl sm:leading-[2.5]">
                         I want to buy a gift for {noMy ? "" : "my "}
                         {slot("who", "grandfather")}, aged{" "}
                         {slot("ageFrom", agePh[0], { inputMode: "numeric", maxLength: 3 })} to{" "}
@@ -849,56 +702,19 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                         budget of ₹{slot("budget", "5,000", { maxLength: 24 })}. {they}{" "}
                         {slot("likes", "anything")}.
                       </p>
-
-                      {/* Suggestions for the blank in focus */}
-                      <div className="min-h-[52px] pt-2">
-                        <AnimatePresence mode="wait" initial={false}>
-                          {showSuggestions && activeSlot && (
-                            <motion.ul
-                              key={activeSlot}
-                              id={listId}
-                              role="listbox"
-                              aria-label={`Suggestions: ${SLOT_LABEL[activeSlot]}`}
-                              initial={{ opacity: 0, y: -4 }}
-                              animate={{ opacity: 1, y: 0 }}
-                              exit={{ opacity: 0, y: -4, transition: { duration: 0.12 } }}
-                              transition={{ duration: 0.25, ease: EASE }}
-                              className="no-scrollbar -mx-2 flex gap-2 overflow-x-auto px-2 py-1 sm:flex-wrap sm:overflow-visible"
-                            >
-                              {suggestions.map((s, i) => {
-                                const on = i === option;
-                                return (
-                                  <li
-                                    key={s.label}
-                                    id={`${listId}-${i}`}
-                                    role="option"
-                                    aria-selected={on}
-                                    onMouseDown={(e) => e.preventDefault()}
-                                    onClick={() => pick(s)}
-                                    onMouseEnter={() => setOption(i)}
-                                    className={`shrink-0 cursor-pointer rounded-full border px-3.5 py-1.5 text-sm font-semibold whitespace-nowrap transition-all ${
-                                      on
-                                        ? "border-ink bg-ink -translate-y-0.5 text-white"
-                                        : "border-line text-ink hover:bg-soft bg-white"
-                                    }`}
-                                  >
-                                    {s.label}
-                                  </li>
-                                );
-                              })}
-                            </motion.ul>
-                          )}
-                        </AnimatePresence>
-                      </div>
+                      {/* Native autocomplete lists for the blanks (no chips, so the box stays calm). */}
+                      {(Object.entries(SLOT_OPTIONS) as [BriefField, string[]][]).map(([field, options]) => (
+                        <datalist key={field} id={`${listBase}-${field}`}>
+                          {options.map((o) => (
+                            <option key={o} value={o} />
+                          ))}
+                        </datalist>
+                      ))}
                     </fieldset>
-                    <div className="text-muted-ink flex items-center justify-between gap-3 px-5 pb-4 text-xs sm:px-7">
+                    <div className="text-muted-ink flex items-center justify-between gap-3 px-6 pb-5 text-xs sm:px-9 sm:pb-6">
                       <p className="hidden items-center gap-3 sm:flex">
                         <span>
                           <kbd className="border-line rounded border px-1 font-sans">Tab</kbd> next blank
-                        </span>
-                        <span>
-                          <kbd className="border-line rounded border px-1 font-sans">↑</kbd>{" "}
-                          <kbd className="border-line rounded border px-1 font-sans">↓</kbd> suggestions
                         </span>
                         <span>
                           <kbd className="border-line rounded border px-1 font-sans">Enter</kbd> find gifts
@@ -944,48 +760,10 @@ export function GiftFinder({ onSubmittedChange }: Props) {
         )}
       </AnimatePresence>
 
-      {/* Ideas to start from, before anything is typed */}
-      <AnimatePresence initial={false}>
-        {!expanded && !compact && (
-          <motion.div
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -6, transition: { duration: 0.2 } }}
-            transition={{ delay: 0.15, duration: 0.4, ease: EASE }}
-            className="mx-auto mt-5 flex max-w-[820px] flex-col items-center gap-3"
-          >
-            <p id={hintId} className="sr-only">
-              Describe the person and the occasion in your own words, for example, {EXAMPLES[0]}. Press Enter
-              to find gifts.
-            </p>
-            <ul className="flex flex-wrap justify-center gap-2" aria-label="Try an example">
-              {TRY.map((t) => (
-                <li key={t}>
-                  <motion.button
-                    type="button"
-                    whileHover={{ y: -2 }}
-                    whileTap={{ scale: 0.96 }}
-                    onClick={() => tryExample(t)}
-                    className="text-ink rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-medium shadow-sm backdrop-blur"
-                  >
-                    {t}
-                  </motion.button>
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              onClick={() => {
-                setGuided(true);
-                requestAnimationFrame(() => slotRefs.current.who?.focus());
-              }}
-              className="text-ink/80 hover:text-ink rounded-full px-2 py-1 text-sm font-semibold underline underline-offset-4"
-            >
-              Or fill in the blanks
-            </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <p id={hintId} className="sr-only">
+        Describe the person and the occasion in your own words, for example, {EXAMPLES[0]}. Press Enter to
+        find gifts.
+      </p>
     </div>
   );
 }

@@ -80,8 +80,9 @@ function ImageFallback({ title, store }: { title: string; store?: string }) {
 }
 
 /**
- * Listing card: square photo with a heart and badges, then name, store,
- * rating and price. The whole card is one link through /go.
+ * Listing card: square photo with badges, a rating chip and a heart, then
+ * the store as a small eyebrow, a two-line name and a display-type price.
+ * The whole card is one link through /go.
  */
 export function ProductCard({
   product: p,
@@ -136,9 +137,9 @@ export function ProductCard({
             query,
           })
         }
-        className="block rounded-2xl"
+        className="block rounded-[22px]"
       >
-        <div className="bg-soft relative aspect-square overflow-hidden rounded-2xl">
+        <div className="bg-soft relative isolate aspect-square overflow-hidden rounded-[22px] ring-1 ring-black/[0.04] ring-inset">
           {showImage ? (
             <Image
               src={p.imageUrl}
@@ -149,7 +150,9 @@ export function ProductCard({
               // CDNs we can't resize serve one web-sized file, so skip the srcset.
               unoptimized={!canResizeImage(p.imageUrl)}
               onError={() => setFailedSrc(p.imageUrl)}
-              className={`${p.category === "book" ? "object-contain p-[9%] drop-shadow-lg" : "object-cover"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]`}
+              // Show the whole product, never a crop: contain it with breathing room,
+              // and multiply so a store's white photo background melts into the tile.
+              className={`${p.category === "book" ? "object-contain p-[9%] drop-shadow-lg" : "object-contain p-[7%] mix-blend-multiply"} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.07]`}
             />
           ) : (
             <ImageFallback title={p.title} store={retailer?.name} />
@@ -166,43 +169,40 @@ export function ProductCard({
                 initial={{ scale: 0, rotate: -12 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: "spring", stiffness: 500, damping: 18, delay: 0.3 }}
-                className="bg-beurre text-ink rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm"
+                className="bg-beurre text-ink rounded-full px-2.5 py-1 text-[10.5px] font-bold tracking-[0.02em] shadow-sm"
               >
                 Lowest price
               </motion.span>
             )}
             {!lowest && reason && (
-              <span className="bg-lavande text-ink rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm">
+              <span className="bg-lavande text-ink rounded-full px-2.5 py-1 text-[10.5px] font-bold tracking-[0.02em] shadow-sm">
                 {reason}
               </span>
             )}
             {!lowest && !reason && pick && (
-              <span className="text-ink rounded-full bg-white/95 px-2.5 py-1 text-[11px] font-bold shadow-sm">
+              <span className="font-display text-ink rounded-full bg-white/85 px-2.5 py-1 text-[11px] font-bold tracking-[-0.02em] shadow-sm backdrop-blur">
                 goshopp pick
               </span>
             )}
             {nearYou && (
-              <span className="bg-pistache text-ink rounded-full px-2.5 py-1 text-[11px] font-bold shadow-sm">
+              <span className="bg-pistache text-ink rounded-full px-2.5 py-1 text-[10.5px] font-bold tracking-[0.02em] shadow-sm">
                 Near you
               </span>
             )}
           </div>
+          {p.rating && !sample ? (
+            <span className="text-ink absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-white/85 px-2 py-0.5 text-[12px] font-semibold tabular-nums shadow-sm backdrop-blur">
+              <svg aria-hidden viewBox="0 0 24 24" className="h-3 w-3 text-[#E0A526]" fill="currentColor">
+                <path d="m12 2.8 2.8 6 6.5.6-4.9 4.4 1.4 6.4L12 17l-5.8 3.2 1.4-6.4-4.9-4.4 6.5-.6z" />
+              </svg>
+              {p.rating.toFixed(1)}
+              <span className="sr-only">out of 5</span>
+            </span>
+          ) : null}
         </div>
 
-        <div className="mt-2.5 px-0.5">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="truncate text-[15px] leading-snug font-semibold">{p.title}</h3>
-            {p.rating && !sample ? (
-              <span className="flex shrink-0 items-center gap-1 text-sm">
-                <svg aria-hidden viewBox="0 0 24 24" className="h-3 w-3" fill="currentColor">
-                  <path d="m12 2.8 2.8 6 6.5.6-4.9 4.4 1.4 6.4L12 17l-5.8 3.2 1.4-6.4-4.9-4.4 6.5-.6z" />
-                </svg>
-                <span>{p.rating.toFixed(1)}</span>
-                <span className="sr-only">out of 5</span>
-              </span>
-            ) : null}
-          </div>
-          <p className="text-muted-ink truncate text-sm">
+        <div className="mt-4 px-1">
+          <p className="text-muted-ink truncate text-[10.5px] font-semibold tracking-[0.14em] uppercase">
             {p.category === "book" && p.brand ? (
               <>
                 <span className="sr-only">by </span>
@@ -214,21 +214,28 @@ export function ProductCard({
             <span className="sr-only">Sold by </span>
             {store}
           </p>
+          <h3 className="text-ink/90 mt-1.5 line-clamp-2 min-h-[2.6em] text-[14.5px] leading-[1.3] font-medium tracking-[-0.01em] sm:text-[15px]">
+            {p.title}
+          </h3>
           {sample ? (
-            <p className="text-primary mt-1 text-[15px] font-bold">
+            <p className="font-display text-primary mt-2.5 inline-flex items-center gap-1 text-[15px] font-semibold tracking-[-0.02em]">
               Check price <span aria-hidden>↗</span>
               <span className="sr-only"> on {store}</span>
             </p>
           ) : (
-            <p className="mt-1 flex items-baseline gap-1.5 text-[15px]">
-              <span className="font-bold">{formatINR(p.price)}</span>
+            <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+              <span className="font-display text-[19px] leading-none font-semibold tracking-[-0.03em] tabular-nums sm:text-xl">
+                {formatINR(p.price)}
+              </span>
               {discount > 0 && (
                 <>
-                  <s className="text-muted-ink text-sm">
+                  <s className="text-muted-ink text-[13px] tabular-nums">
                     <span className="sr-only">was </span>
                     {formatINR(p.mrp!)}
                   </s>
-                  <span className="text-sm font-semibold text-[#2F7A4B]">{discount}% off</span>
+                  <span className="bg-pistache/70 rounded-full px-1.5 py-0.5 text-[11px] leading-none font-bold text-[#245C39]">
+                    −{discount}%<span className="sr-only"> off</span>
+                  </span>
                 </>
               )}
             </p>
@@ -250,7 +257,7 @@ export function ProductCard({
         whileTap={{ scale: 0.8 }}
         aria-pressed={saved}
         aria-label={saved ? `Remove ${p.title} from saved` : `Save ${p.title}`}
-        className="absolute top-2.5 right-2.5 grid h-9 w-9 place-items-center rounded-full"
+        className="absolute top-3 right-3 grid h-9 w-9 place-items-center rounded-full bg-white/80 shadow-sm backdrop-blur transition-colors hover:bg-white"
       >
         <motion.svg
           key={saved ? "on" : "off"}
@@ -259,16 +266,16 @@ export function ProductCard({
           transition={{ type: "spring", stiffness: 600, damping: 12 }}
           aria-hidden
           viewBox="0 0 24 24"
-          className="h-6 w-6 drop-shadow-[0_1px_2px_rgba(0,0,0,0.25)]"
-          fill={saved ? "#EEA7B0" : "rgba(0,0,0,0.35)"}
-          stroke="#fff"
-          strokeWidth={2}
+          className="h-[18px] w-[18px]"
+          fill={saved ? "#EEA7B0" : "none"}
+          stroke={saved ? "#EEA7B0" : "#222"}
+          strokeWidth={1.8}
         >
           <path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" />
         </motion.svg>
         <AnimatePresence>{burst > 0 && saved && <HeartBurst key={burst} />}</AnimatePresence>
       </motion.button>
-      {footer ? <div className="mt-2 px-0.5">{footer}</div> : null}
+      {footer ? <div className="mt-3 px-1">{footer}</div> : null}
     </motion.li>
   );
 }

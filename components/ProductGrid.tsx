@@ -7,7 +7,7 @@ import { useSaved } from "@/lib/wishlist";
 import { ProductCard } from "./ProductCard";
 
 export const GRID_CLASS =
-  "grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 sm:gap-x-6 sm:gap-y-10";
+  "grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-7 sm:gap-y-14 lg:grid-cols-4 lg:gap-x-8 xl:grid-cols-5 2xl:grid-cols-6 2xl:gap-x-10";
 
 type Props = {
   products: Product[];

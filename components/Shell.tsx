@@ -19,6 +19,8 @@ import { getLocalWishlist } from "@/lib/wishlist";
 import { isMode, type Mode, type Product } from "@/lib/types";
 import { AccountButton } from "./AccountButton";
 import { CategoryBar } from "./CategoryBar";
+import { GiftFinder } from "./GiftFinder";
+import { GiftResults } from "./GiftResults";
 import { Logo } from "./Logo";
 import { PincodeChip } from "./PincodeChip";
 import { ProductGrid } from "./ProductGrid";
@@ -71,9 +73,6 @@ function SiteHeader({ children }: { children?: React.ReactNode }) {
 }
 
 /* ───────────────────────── Landing ───────────────────────── */
-
-const HEADLINE = ["Everything", "you", "desire,"];
-const HEADLINE_ACCENT = ["at", "a", "glance."];
 
 function TrendingShelf({ onSearch }: { onSearch: (q: string) => void }) {
   const [products, setProducts] = useState<Product[] | null>(null);
@@ -214,6 +213,7 @@ function PicksShelf() {
 function Landing() {
   const router = useRouter();
   const present = useIsPresent();
+  const [hasResults, setHasResults] = useState(false);
   // New searches open on the tab that suits this visitor's taste profile.
   const go = (q: string) => {
     toTop();
@@ -242,9 +242,17 @@ function Landing() {
       </SiteHeader>
 
       <main id="main" className="mx-auto w-full max-w-[1760px] flex-1 px-4 sm:px-6 lg:px-10">
-        {/* Hero */}
-        <section className="relative isolate z-10 mt-4 rounded-[32px] px-4 pt-8 pb-12 text-center sm:mt-6 sm:pt-20 sm:pb-16">
-          {/* Backdrop lives in its own clipped layer so the search suggestions can overflow the hero. */}
+        {/* Hero: a search-first gift finder that fills the first screen. */}
+        <motion.section
+          layout
+          transition={{ layout: { type: "spring", stiffness: 220, damping: 32 } }}
+          className={`relative isolate z-10 mt-4 flex flex-col justify-center rounded-[32px] px-3 text-center sm:mt-6 sm:px-6 ${
+            hasResults
+              ? "py-5 sm:py-7"
+              : "min-h-[calc(100svh-96px)] py-10 sm:min-h-[calc(100svh-128px)] lg:min-h-[calc(100svh-136px)]"
+          }`}
+        >
+          {/* Backdrop lives in its own clipped layer so the gift finder's suggestions can overflow the hero. */}
           <div aria-hidden className="absolute inset-0 -z-10 overflow-hidden rounded-[32px]">
             <motion.div
               className="goshopp-gradient absolute inset-0 opacity-70"
@@ -266,65 +274,73 @@ function Landing() {
             </div>
           </div>
 
-          <motion.h1
-            {...leave}
-            className="font-display mx-auto max-w-4xl text-[2.5rem] leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-6xl lg:text-7xl"
-          >
-            {HEADLINE.map((w, i) => (
-              <motion.span
-                key={w}
-                className="mr-[0.22em] inline-block"
-                initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                transition={{ delay: 0.1 + i * 0.08, duration: 0.7, ease: EASE }}
+          <AnimatePresence initial={false}>
+            {!hasResults && (
+              <motion.h1
+                key="hint"
+                {...leave}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
+                transition={{ delay: 0.2, duration: 0.6, ease: EASE }}
+                className="text-ink/75 mb-4 text-sm font-semibold sm:mb-5 sm:text-base"
               >
-                {w}
-              </motion.span>
-            ))}
-            <br className="hidden sm:block" />
-            <span className="relative isolate inline-block">
-              {/* Pastel highlighter that swipes in under the accent words. */}
-              <motion.span
-                aria-hidden
-                className="absolute inset-x-[-0.08em] bottom-[0.06em] -z-10 h-[0.36em] origin-left rounded-full bg-gradient-to-r from-[#F6D6D6] via-[#DCD3F0] to-[#CFE1F2]"
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ delay: 0.85, duration: 0.8, ease: EASE }}
-              />
-              {HEADLINE_ACCENT.map((w, i) => (
-                <motion.span
-                  key={w}
-                  className={`inline-block ${i < HEADLINE_ACCENT.length - 1 ? "mr-[0.22em]" : ""}`}
-                  initial={{ opacity: 0, y: 40, filter: "blur(8px)" }}
-                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                  transition={{ delay: 0.35 + i * 0.08, duration: 0.7, ease: EASE }}
-                >
-                  {w}
-                </motion.span>
-              ))}
-            </span>
-          </motion.h1>
-          <motion.p
-            {...leave}
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.6, duration: 0.6, ease: EASE }}
-            className="text-ink/75 mx-auto mt-4 max-w-xl text-base sm:mt-5 sm:text-lg"
-          >
-            One search across India’s favourite stores, from luxury boutiques to 10-minute delivery.
-          </motion.p>
+                Tell us about your gifting needs
+              </motion.h1>
+            )}
+          </AnimatePresence>
+          {hasResults && <h1 className="sr-only">goshopp gift finder</h1>}
 
           <motion.div
-            className="relative z-30 mt-6 flex justify-center sm:mt-9"
+            className="relative z-30 flex justify-center"
             initial={{ opacity: 0, y: 24, scale: 0.96 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.7, type: "spring", stiffness: 200, damping: 22 }}
+            transition={{ delay: 0.35, type: "spring", stiffness: 200, damping: 22 }}
           >
-            <SearchBar variant="hero" onSubmit={go} />
+            <Suspense fallback={<GiftFinderFallback />}>
+              <GiftFinder onSubmittedChange={setHasResults} />
+            </Suspense>
           </motion.div>
-          <div className="mt-3 flex justify-center sm:mt-4 md:hidden">
-            <PincodeChip />
-          </div>
+
+          {!hasResults && (
+            <motion.button
+              type="button"
+              {...leave}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ delay: 1, duration: 0.6 }}
+              onClick={() =>
+                document.getElementById("browse")?.scrollIntoView({ behavior: "smooth", block: "start" })
+              }
+              className="text-ink/70 hover:text-ink absolute inset-x-0 bottom-4 mx-auto flex w-fit flex-col items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold sm:bottom-6"
+            >
+              Or browse the shop
+              <motion.svg
+                aria-hidden
+                viewBox="0 0 24 24"
+                className="h-4 w-4"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth={2.2}
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                animate={{ y: [0, 4, 0] }}
+                transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+              >
+                <path d="m6 9 6 6 6-6" />
+              </motion.svg>
+            </motion.button>
+          )}
+        </motion.section>
+
+        <Suspense fallback={null}>
+          <GiftResults />
+        </Suspense>
+
+        <div id="browse" className="scroll-mt-24">
+          <motion.div {...leave} className="mt-10">
+            <CategoryBar onSelect={go} delay={0.8} />
+          </motion.div>
 
           <motion.nav
             aria-label="Shop gifts by occasion"
@@ -332,7 +348,7 @@ function Landing() {
             initial={{ opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.9, duration: 0.5 }}
-            className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:mt-6"
+            className="mt-5 flex flex-wrap items-center justify-center gap-2"
           >
             <span className="text-ink/70 text-sm font-semibold">Occasions</span>
             {GIFT_OCCASIONS.map((occasion) => (
@@ -342,27 +358,30 @@ function Landing() {
                 onNavigate={toTop}
                 whileHover={{ y: -2 }}
                 whileTap={{ scale: 0.95 }}
-                className="scroll-mb-16 rounded-full bg-white/80 px-3.5 py-1.5 text-sm font-medium shadow-sm backdrop-blur"
+                className="bg-soft scroll-mb-16 rounded-full px-3.5 py-1.5 text-sm font-medium"
               >
                 {occasion.label}
               </OccasionLink>
             ))}
           </motion.nav>
-        </section>
 
-        <motion.div {...leave} className="mt-8">
-          <CategoryBar onSelect={go} delay={0.8} />
-        </motion.div>
+          <motion.div {...leave}>
+            <PicksShelf />
+          </motion.div>
 
-        <motion.div {...leave}>
-          <PicksShelf />
-        </motion.div>
-
-        <motion.div {...leave}>
-          <TrendingShelf onSearch={go} />
-        </motion.div>
+          <motion.div {...leave}>
+            <TrendingShelf onSearch={go} />
+          </motion.div>
+        </div>
       </main>
     </motion.div>
+  );
+}
+
+/** Same size as the gift finder's empty box, so nothing jumps while it loads. */
+function GiftFinderFallback() {
+  return (
+    <div className="h-[63px] w-full max-w-[820px] rounded-[30px] bg-white shadow-[0_2px_10px_rgba(0,0,0,0.06)] sm:h-[67px]" />
   );
 }
 

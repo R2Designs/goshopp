@@ -88,6 +88,7 @@ app/
   (main)/layout.tsx     persistent <Shell> for "/" and "/search" (enables the shared-layout transition)
   (info)/about, privacy trust pages
   api/search/route.ts   GET ?q=&mode=&page=&pin= (uses lib/search.ts)
+  api/gift-finder/route.ts  homepage gift search: GET ?for=&age=&to=&occasion=&in=&budget=&likes= (lib/giftFinder.ts)
   api/trending/route.ts home-page shelf built from the same pipeline
   api/picks/route.ts    "Picked for you" from a taste summary (GET ?c=&b=&t=&p=)
   api/pincode/route.ts  reverse-geocode, only after "Use my location"
@@ -109,6 +110,9 @@ lib/
   linkWrapper.ts        affiliate link conversion chain (Amazon tag → Cuelinks → plain)
   priceAlerts/          price-drop rules, provider lookup, daily run, Resend email, unsubscribe tokens
   cache.ts              in-memory LRU with TTL
+  giftBrief.ts          gift brief: free-text reader ("my dadi's 80th, under 3k"), slot vocabulary, URL params
+  giftFinder.ts         brief → suggested gift categories with reasons and in-budget products
+  useSpeech.ts          voice input for the gift finder (browser speech recognition, en-IN)
   taste.ts              local search/click/heart history → taste summary
   personalize.ts        taste wire format, personal scoring, "Picked for you" selection
   music/engine.ts       track crossfader + Tone.js lo-fi generator

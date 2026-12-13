@@ -98,7 +98,7 @@ export function HeroVideo({ compact = false }: { compact?: boolean }) {
       <div className="absolute inset-0 bg-white/45" />
       <div className="goshopp-gradient absolute inset-0 opacity-50" />
       {!compact && (
-        <span className="text-ink/60 absolute bottom-3 left-4 text-[10px] font-medium tracking-wide">
+        <span className="text-ink/60 absolute top-3 right-5 text-[10px] font-medium tracking-wide sm:top-auto sm:right-auto sm:bottom-3 sm:left-4">
           Video: Pexels
         </span>
       )}

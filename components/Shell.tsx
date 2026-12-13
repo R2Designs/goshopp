@@ -216,6 +216,8 @@ function Landing() {
   const router = useRouter();
   const present = useIsPresent();
   const [hasResults, setHasResults] = useState(false);
+  // The finder is open (typing or filling blanks): on phones the wordmark steps aside so the box sits up top, above the keyboard.
+  const [typing, setTyping] = useState(false);
   // New searches open on the tab that suits this visitor's taste profile.
   const go = (q: string) => {
     toTop();
@@ -248,10 +250,12 @@ function Landing() {
         <motion.section
           layout
           transition={{ layout: { type: "spring", stiffness: 220, damping: 32 } }}
-          className={`relative isolate z-10 mt-4 flex flex-col justify-center rounded-[28px] px-3 text-center sm:mt-6 sm:px-6 ${
+          className={`relative isolate z-10 mt-4 flex flex-col justify-center rounded-[28px] px-2 text-center sm:mt-6 sm:px-6 ${
             hasResults
               ? "py-4 sm:py-6"
-              : "min-h-[calc(100svh-96px)] py-10 sm:min-h-[calc(100svh-128px)] lg:min-h-[calc(100svh-136px)]"
+              : `min-h-[calc(100svh-96px)] py-10 sm:min-h-[calc(100svh-128px)] lg:min-h-[calc(100svh-136px)] ${
+                  typing ? "max-sm:justify-start max-sm:py-4" : ""
+                }`
           }`}
         >
           {/* Backdrop: party footage under a translucent pastel card that covers the whole hero (clipped on its own layer so the box can overflow). */}
@@ -262,7 +266,7 @@ function Landing() {
             layout
             transition={{ layout: { type: "spring", stiffness: 220, damping: 32 } }}
             className={`relative z-30 mx-auto w-full max-w-[1080px] rounded-[32px] ${
-              hasResults ? "p-2 sm:p-3" : "px-3 py-7 sm:px-10 sm:py-10"
+              hasResults ? "p-2 sm:p-3" : "px-1 py-7 sm:px-10 sm:py-10"
             }`}
           >
             <AnimatePresence initial={false}>
@@ -276,7 +280,7 @@ function Landing() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
                   transition={{ delay: 0.1, duration: 0.6, ease: EASE }}
-                  className="font-display text-primary mb-3 text-[56px] leading-none font-bold tracking-[-0.05em] sm:mb-4 sm:text-[88px] lg:text-[104px]"
+                  className={`font-display text-primary mb-3 text-[56px] leading-none font-bold tracking-[-0.05em] sm:mb-4 sm:text-[88px] lg:text-[104px] ${typing ? "max-sm:hidden" : ""}`}
                 >
                   goshopp
                 </motion.p>
@@ -289,9 +293,9 @@ function Landing() {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8, transition: { duration: 0.2 } }}
                   transition={{ delay: 0.2, duration: 0.6, ease: EASE }}
-                  className="text-ink/80 mb-4 text-sm font-semibold sm:mb-5 sm:text-base"
+                  className={`text-ink/80 mb-4 text-sm font-semibold sm:mb-5 sm:text-base ${typing ? "max-sm:hidden" : ""}`}
                 >
-                  Tell us about your gifting needs
+                  Curated collection of premium gifting products with the best price across stores
                 </motion.h1>
               )}
             </AnimatePresence>
@@ -304,12 +308,12 @@ function Landing() {
               transition={{ delay: 0.35, type: "spring", stiffness: 200, damping: 22 }}
             >
               <Suspense fallback={<GiftFinderFallback />}>
-                <GiftFinder onSubmittedChange={setHasResults} />
+                <GiftFinder onSubmittedChange={setHasResults} onExpandedChange={setTyping} />
               </Suspense>
             </motion.div>
           </motion.div>
 
-          {!hasResults && (
+          {!hasResults && !typing && (
             <motion.button
               type="button"
               {...leave}
@@ -319,7 +323,7 @@ function Landing() {
               onClick={() =>
                 document.getElementById("browse")?.scrollIntoView({ behavior: "smooth", block: "start" })
               }
-              className="text-ink absolute inset-x-0 bottom-4 z-20 mx-auto flex w-fit items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold shadow-sm backdrop-blur sm:bottom-6"
+              className="text-ink absolute inset-x-0 bottom-6 z-20 mx-auto hidden w-fit items-center gap-1.5 rounded-full bg-white/90 px-4 py-2 text-xs font-semibold shadow-sm backdrop-blur sm:flex"
             >
               Or browse the shop
               <motion.svg

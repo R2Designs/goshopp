@@ -33,6 +33,15 @@ const EXAMPLES = [
   "my 16-year-old nephew who’s into gaming",
 ];
 
+/** The same ideas, short enough for a phone-width box. */
+const SHORT_EXAMPLES = [
+  "dad’s 60th birthday",
+  "boss’s housewarming",
+  "sister who reads",
+  "brother’s wedding",
+  "nephew into gaming",
+];
+
 /* ───────────────────────── Slot vocabulary ───────────────────────── */
 
 /** Native autocomplete per blank: quiet help that doesn't crowd the box (no chips). */
@@ -160,6 +169,8 @@ function Slot({
 type Props = {
   /** Called when results open or close, so the page can make room. */
   onSubmittedChange?: (submitted: boolean) => void;
+  /** Called when the box grows into the fill-in-the-blanks sentence or shrinks back. */
+  onExpandedChange?: (expanded: boolean) => void;
 };
 
 /**
@@ -174,7 +185,7 @@ type Props = {
  * Keyboard: "/" focuses the box; Enter finds gifts; Tab moves between blanks;
  * ↓ opens a blank's autocomplete; Esc goes back to the text box.
  */
-export function GiftFinder({ onSubmittedChange }: Props) {
+export function GiftFinder({ onSubmittedChange, onExpandedChange }: Props) {
   const router = useRouter();
   const params = useSearchParams();
   const fromUrl = useMemo(() => briefFromParams(new URLSearchParams(params.toString())), [params]);
@@ -219,6 +230,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
   const compact = Boolean(submitted) && !editing;
 
   useEffect(() => onSubmittedChange?.(Boolean(submitted)), [submitted, onSubmittedChange]);
+  useEffect(() => onExpandedChange?.(expanded), [expanded, onExpandedChange]);
 
   // Rotate the example in the placeholder while the box is empty and idle.
   useEffect(() => {
@@ -510,9 +522,9 @@ export function GiftFinder({ onSubmittedChange }: Props) {
             <>
               {/* ── Free text + mic + search ── */}
               <div
-                className={`flex items-start gap-2 ${expanded ? "px-3 pt-3 pb-3 sm:px-4 sm:pt-4 sm:pb-4" : "py-1.5 pr-1.5 pl-2"}`}
+                className={`flex items-start gap-2 ${expanded ? "px-2 pt-2 pb-2 sm:px-4 sm:pt-4 sm:pb-4" : "py-1.5 pr-1.5 pl-2"}`}
               >
-                <label className="relative min-w-0 flex-1 cursor-text px-3 py-1.5 sm:px-4">
+                <label className="relative min-w-0 flex-1 cursor-text px-2 py-1.5 sm:px-4">
                   <span className="sr-only">Describe the gift you’re looking for</span>
                   <textarea
                     ref={textRef}
@@ -554,7 +566,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                   {!text && (
                     <span
                       aria-hidden
-                      className={`text-muted-ink pointer-events-none absolute inset-x-3 top-1.5 flex items-center gap-[0.3em] overflow-hidden whitespace-nowrap sm:inset-x-4 ${
+                      className={`text-muted-ink pointer-events-none absolute inset-x-2 top-1.5 flex items-center gap-[0.3em] overflow-hidden whitespace-nowrap sm:inset-x-4 ${
                         expanded
                           ? "h-[32px] text-[17px] sm:text-xl"
                           : "h-[44px] text-base sm:h-[48px] sm:text-lg"
@@ -564,7 +576,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                         "Listening…"
                       ) : (
                         <>
-                          <span className="shrink-0">Try</span>
+                          <span className="shrink-0 max-[380px]:hidden">Try</span>
                           <span className="relative inline-flex h-[1.4em] min-w-0 overflow-hidden">
                             <AnimatePresence mode="popLayout" initial={false}>
                               <motion.span
@@ -575,7 +587,8 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                                 transition={{ duration: 0.45, ease: EASE }}
                                 className="text-ink/80 truncate font-semibold"
                               >
-                                “{EXAMPLES[exampleIndex]}”
+                                <span className="hidden sm:inline">“{EXAMPLES[exampleIndex]}”</span>
+                                <span className="sm:hidden">“{SHORT_EXAMPLES[exampleIndex % SHORT_EXAMPLES.length]}”</span>
                               </motion.span>
                             </AnimatePresence>
                           </span>
@@ -593,7 +606,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                     aria-pressed={listening}
                     aria-label={listening ? "Stop voice input" : "Search by voice"}
                     title={listening ? "Stop listening" : "Search by voice"}
-                    className={`relative mt-0.5 grid h-12 w-12 shrink-0 place-items-center rounded-full transition-colors ${
+                    className={`relative mt-0.5 grid h-11 w-10 shrink-0 place-items-center rounded-full transition-colors sm:h-12 sm:w-12 ${
                       listening ? "bg-blush text-ink" : "text-ink hover:bg-soft"
                     }`}
                   >
@@ -637,7 +650,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                   whileHover={{ scale: 1.04 }}
                   whileTap={{ scale: 0.93 }}
                   aria-label="Find gifts"
-                  className="group/btn relative mt-0.5 flex h-12 min-w-12 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-[#111] px-3.5 text-[15px] font-semibold text-white"
+                  className="group/btn relative mt-0.5 flex h-11 min-w-11 shrink-0 items-center justify-center gap-2 overflow-hidden rounded-full bg-[#111] px-3 text-[15px] font-semibold text-white sm:h-12 sm:min-w-12 sm:px-3.5"
                 >
                   <span
                     aria-hidden
@@ -682,7 +695,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                     transition={{ duration: 0.4, ease: EASE }}
                     className="overflow-hidden"
                   >
-                    <fieldset className="border-line mx-4 min-w-0 border-t px-2 pt-6 pb-4 sm:mx-6 sm:px-3 sm:pt-7 sm:pb-5">
+                    <fieldset className="border-line mx-3 min-w-0 border-t px-1 pt-5 pb-4 sm:mx-6 sm:px-3 sm:pt-7 sm:pb-5">
                       <legend className="sr-only">Gift details. Fill in any blanks; all are optional.</legend>
                       <p
                         className="text-muted-ink mb-3 text-xs font-bold tracking-[0.08em] uppercase"
@@ -692,7 +705,7 @@ export function GiftFinder({ onSubmittedChange }: Props) {
                           ? "Here’s what we understood. Edit any blank"
                           : "Or fill in the blanks"}
                       </p>
-                      <p className="text-ink/80 text-[17px] leading-[2.4] sm:text-xl sm:leading-[2.5]">
+                      <p className="text-ink/80 text-base leading-[2.15] sm:text-xl sm:leading-[2.5]">
                         I want to buy a gift for {noMy ? "" : "my "}
                         {slot("who", "grandfather")}, aged{" "}
                         {slot("ageFrom", agePh[0], { inputMode: "numeric", maxLength: 3 })} to{" "}

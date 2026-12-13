@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 /**
  * Blurred party and shopping montage, rebuilt by scripts/hero-reel.sh:
- * a wide cut for desktop and a tall cut for phones, ~1.5 MB each.
+ * a wide cut for desktop and a tall cut for phones, ~1.3 MB each.
  */
 const REEL = { wide: "/hero/party-reel", tall: "/hero/party-reel-tall" };
 const PHONE = "(max-width: 640px)";
@@ -21,7 +21,7 @@ function videoAllowed(): boolean {
 /**
  * The hero backdrop: a short, softly blurred montage of parties and
  * shopping, seen through a translucent pastel card that covers it all.
- * One small self-hosted file (~1.5 MB), muted, inline, never in the tab
+ * One small self-hosted file (~1.3 MB), muted, inline, never in the tab
  * order; paused when the hero is off screen or the tab is hidden. With
  * reduced motion or data saver on, a still frame shows instead.
  */
@@ -98,7 +98,7 @@ export function HeroVideo({ compact = false }: { compact?: boolean }) {
       <div className="absolute inset-0 bg-white/45" />
       <div className="goshopp-gradient absolute inset-0 opacity-50" />
       {!compact && (
-        <span className="text-ink/60 absolute bottom-3 left-4 text-[10px] font-medium tracking-wide">
+        <span className="text-ink/60 absolute top-3 right-5 text-[10px] font-medium tracking-wide sm:top-auto sm:right-auto sm:bottom-3 sm:left-4">
           Video: Pexels
         </span>
       )}

@@ -6,9 +6,9 @@
 # use, no attribution required): https://www.pexels.com/license/
 # A clip's page is https://www.pexels.com/video/<id>/ .
 #
-# Each clip gives ~3.8 s from its middle, sped up 1.6x (so ~2.4 s on
+# Each clip gives ~3.8 s from its middle, sped up 1.5x (so ~2.6 s on
 # screen), softly blurred, then everything is joined and compressed into a
-# ~58 s loop, twice: a wide cut for desktop (party-reel.mp4, 854x480) and a
+# ~61 s loop, twice: a wide cut for desktop (party-reel.mp4, 854x480) and a
 # centre-cropped tall cut for phones (party-reel-tall.mp4, 432x768).
 set -euo pipefail
 
@@ -23,7 +23,7 @@ CLIPS=(
   5935470-hd_1280_720_25fps 5644312-hd_1366_720_25fps 8039425-hd_1366_720_25fps
   6174236-hd_1280_720_30fps 5889062-hd_1280_720_25fps 5935458-hd_1280_720_25fps
 )
-SPEED=1.6       # playback speed (at most 2x)
+SPEED=1.5       # playback speed (at most 2x)
 TAKE=3.84       # seconds of source per clip
 BLUR=40         # gaussian blur sigma (very heavy: soft moving colour only)
 

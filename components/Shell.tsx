@@ -291,7 +291,7 @@ function Landing() {
                   transition={{ delay: 0.2, duration: 0.6, ease: EASE }}
                   className="text-ink/80 mb-4 text-sm font-semibold sm:mb-5 sm:text-base"
                 >
-                  Tell us about your gifting needs
+                  Curated collection of premium gifting products with the best price across stores
                 </motion.h1>
               )}
             </AnimatePresence>
